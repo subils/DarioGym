@@ -14,8 +14,25 @@ español.
   son `src/pages/index.astro`, `es/index.astro` y `en/index.astro`, que montan `HomePage.astro`.
   `Base.astro` pone `<html lang>`, `hreflang` y `og:locale`.
 - **Selector con banderas** (orden del dueño, 2026-11-27; antes «CA ES EN»): senyera, España y Reino Unido
-  en SVG (`Flag.astro`: Windows no dibuja las banderas emoji). En escritorio, al final de la píldora del
-  navbar; la del idioma actual, con un aro. En móvil, al final del menú, con el nombre del idioma.
+  en SVG (`Flag.astro`: Windows no dibuja las banderas emoji); la del idioma actual, con un aro. En
+  escritorio van en la **píldora lateral** (ver abajo), no en el navbar. En móvil, al final del menú, con
+  el nombre del idioma.
+
+## Píldora lateral del navbar (escritorio, `Navbar.astro`)
+
+- Orden del dueño (2026-11-27): cuando el navbar pasa por encima del botón «Inscriu-te ara» del hero
+  (`[data-hero-cta]`), el navbar «escupe» a la derecha una píldora de **vidrio líquido** con los idiomas y
+  «Inscriu-te ara»; al volver arriba, se la traga (la misma animación al revés). El botón del hero se
+  esconde (se encoge y desenfoca) mientras tanto. **Los idiomas solo se pueden cambiar con la píldora
+  fuera** (antes va `inert`). En móvil no hay píldora: los idiomas siguen en el menú.
+- Animación con **Motion** (`motion`): un solo muelle mueve `p` (0 = gota bajo el final del navbar, 1 =
+  píldora en su sitio) y de él salen la posición (al principio despacio, `p^1,6`), el recorte gota →
+  píldora, el aplastamiento según la velocidad y las opacidades. Interrumpir = cambiar el destino
+  conservando la velocidad. Solo se escriben `transform`, `clip-path` y `opacity`.
+- **Fusión como Apple:** una capa `.goo` detrás (filtro SVG `#nav-goo`: desenfoque + contraste de alfa) con
+  dos formas sólidas, el final del navbar y la gota, dibuja el puente de líquido mientras están juntas
+  (p < 0,42); luego la píldora de vidrio toma el relevo. El navbar «da un golpe» (scaleX/scaleY) al
+  escupirla y al tragársela. Comprobado fotograma a fotograma con un reloj manual en Edge (CDP).
 - Castellano: textos de la web actual cuando los hay. «Desperta el potencial» → «Despierta el potencial»
   / «Unlock your potential»: traducciones nuestras, pendientes de que el dueño las apruebe.
 
@@ -127,7 +144,12 @@ pnpm dev | pnpm build | pnpm preview | pnpm check
 - **Texto reescrito** (en `ui.ts`, `about.text`): se quitaron «hemos sido reconocidos por nuestra
   excelencia» y «cientos de clientes», porque no hay con qué respaldarlos. Si el dueño los quiere, que los
   confirme.
-- Esta sección lleva la separación con el hero (13vw arriba); las actividades van después, con 8vw.
+- Esta sección lleva la separación con el hero (13vw arriba).
+- **Coneix-nos y las actividades caben juntas en una pantalla** (orden del dueño, 2026-11-27; su pantalla:
+  ~1897 × 1030): el titular mide `--about-title-fs` = `clamp(52px, min(5.4vw, 9.5svh), 104px)` (en
+  `global.css`) y la fila de tarjetas, `100svh − 140px (navbar) − 2,24 × titular − 72px`, entre 380 y
+  760 px; las actividades van a 48 px del texto. Medido con Edge (titular justo bajo el navbar) en
+  1897×1030, 1897×950, 1440×900, 1366×768 y 1280×720: cabe en todas.
 
 ## Activitats (`src/components/Activitats.astro`, debajo de Coneix-nos)
 
@@ -156,10 +178,14 @@ pnpm dev | pnpm build | pnpm preview | pnpm check
   el `fetch` de Node recibe otra página). Cada foto tiene su punto de enfoque (`focus` en el componente).
 - En móvil: carrusel horizontal con todas las tarjetas abiertas.
 - **Escritorio: 5 a la vista (orden del dueño, 2026-11-27; con las 8 seguidas se veía saturado):** la
-  abierta en el centro (52 % del ancho) y dos tiras a cada lado. Se abre **al pasar el ratón, al instante y sin
-  flechas**; la fila se desliza para centrarla y da la vuelta (bucle: las 8 van tres veces y la activa se queda en
-  la copia del medio). Mientras se desliza (380 ms) el ratón no cambia la activa: si no, las tarjetas que pasan
-  bajo el cursor encadenan cambios. Probado con Edge por CDP.
+  abierta en el centro (52 % del ancho) y dos tiras a cada lado, sin flechas; la fila se desliza para
+  centrarla. **Con tope, sin bucle** (orden del dueño, 2026-11-27): en los extremos la fila se para y la
+  activa se va al borde (HIIT a la izquierda, Abdominals a la derecha), sin huecos. Entrenament personal va
+  en el 4.º lugar de la fila (no al final, como en los datos) para abrirse centrada al entrar.
+- **Hover con espera** (orden del dueño, 2026-11-27: al instante era brusco): una tira se abre tras **1 s**
+  con el ratón encima; mientras, una línea en oro se llena abajo (`.dwell`). Si el ratón se va antes, se
+  cancela. Clic y teclado (foco, flechas) abren al momento. Mientras la fila se desliza (450 ms) o sin
+  mover el ratón, la tira que queda debajo no empieza a esperar. Probado con Edge por CDP.
 
 ## Fotos (`src/assets/hero`)
 

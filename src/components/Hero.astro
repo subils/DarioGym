@@ -20,7 +20,7 @@ import modelo from "../assets/hero/modelo-estudio.jpg";
     <div class="intro">
       <h1 id="hero-title" class="title reveal-in" style="--i:1">{t("hero.title1")}<br />{t("hero.title2")}</h1>
       <!-- Botón de alta con el círculo en el oro del logo (el mismo patrón que la píldora de la derecha) -->
-      <a href={localePath(lang, cta.href)} class="cta reveal-in" style="--i:2">
+      <a href={localePath(lang, cta.href)} class="cta reveal-in" style="--i:2" data-hero-cta>
         {t("cta.join")}
         <span class="cta-dot"><Icon name="arrow-right" class="size-[50%]" stroke={2.25} /></span>
       </a>

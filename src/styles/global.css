@@ -19,6 +19,12 @@
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
+/* Coneix-nos y las actividades caben juntas en una pantalla (orden del dueño, 2026-11-27): el titular
+   de Coneix-nos se limita también por el alto y la fila de tarjetas ocupa lo que queda (Activitats.astro). */
+:root {
+  --about-title-fs: clamp(52px, min(5.4vw, 9.5svh), 104px);
+}
+
 @layer base {
   html {
     background: var(--color-ink);

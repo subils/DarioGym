@@ -5,6 +5,11 @@
 //
 // En escritorio se alinea con el titular del hero: misma x (7,17 % del panel) y la altura de la
 // referencia, medidas en «nu» = 1 % del ancho del panel (100vw − 2 × 12 px de marco).
+//
+// Píldora lateral (orden del dueño, 2026-11-27): cuando el navbar pasa por encima del botón
+// «Inscriu-te ara» del hero, el navbar «escupe» una segunda píldora de vidrio líquido a la derecha,
+// con los idiomas y «Inscriu-te ara» (animación con Motion, de muelle); al volver arriba, se la traga.
+// Los idiomas solo se pueden cambiar con la píldora fuera (antes va inert). Solo en escritorio.
 import Icon from "./Icon.astro";
 import Flag from "./Flag.astro";
 import { nav, cta } from "../lib/site";
@@ -32,28 +37,6 @@ const isActive = (href: string) => {
           </li>
         ))
       }
-      {/* Idioma: la misma página en catalán, castellano o inglés */}
-      <li class="lang-sep" aria-hidden="true"></li>
-      <li class="h-full">
-        <ul class="flex h-full items-center" aria-label={t("nav.lang")}>
-          {
-            langs.map((l) => (
-              <li class="h-full">
-                <a
-                  href={switchPath(path, l)}
-                  hreflang={l}
-                  lang={l}
-                  aria-label={langNames[l]}
-                  aria-current={l === lang ? "true" : undefined}
-                  class="lang-link"
-                >
-                  <Flag lang={l} class="flag" />
-                </a>
-              </li>
-            ))
-          }
-        </ul>
-      </li>
     </ul>
 
     <!-- Móvil: el activo y el botón de menú -->
@@ -71,6 +54,47 @@ const isActive = (href: string) => {
       </button>
     </div>
   </nav>
+
+  <!-- Fusión líquida (escritorio): durante el instante en que la píldora sale del navbar o vuelve a
+       él, dos formas sólidas (el final del navbar y la gota) pasan por un filtro «goo» (desenfoque +
+       contraste de alfa) que dibuja el puente de líquido entre ellas, como en Apple. Solo se ve en ese
+       instante y en esa zona. -->
+  <svg class="goo-defs" width="0" height="0" aria-hidden="true">
+    <filter id="nav-goo" x="-20%" y="-60%" width="140%" height="220%" color-interpolation-filters="sRGB">
+      <feGaussianBlur in="SourceGraphic" stdDeviation="7" />
+      <feColorMatrix values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 24 -11" />
+    </filter>
+  </svg>
+  <div class="goo" aria-hidden="true"><span class="goo-a"></span><span class="goo-b"></span></div>
+
+  <!-- Píldora lateral (escritorio): idiomas + «Inscriu-te ara». Oculta e inert hasta que el navbar
+       pasa por encima del botón del hero; la anima el script con Motion. -->
+  <div id="nav-side" class="nav-side" inert>
+    <div class="side-inner">
+      <ul class="flex h-full items-center" aria-label={t("nav.lang")}>
+        {
+          langs.map((l) => (
+            <li class="h-full">
+              <a
+                href={switchPath(path, l)}
+                hreflang={l}
+                lang={l}
+                aria-label={langNames[l]}
+                aria-current={l === lang ? "true" : undefined}
+                class="lang-link"
+              >
+                <Flag lang={l} class="flag" />
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+      <a href={localePath(lang, cta.href)} class="side-cta">
+        {t("cta.join")}
+        <span class="side-cta-dot"><Icon name="arrow-right" class="size-[52%]" stroke={2.25} /></span>
+      </a>
+    </div>
+  </div>
 
   <!-- Menú móvil: siempre montado para que también se anime al cerrar (como Mathey) -->
   <div
@@ -163,14 +187,7 @@ const isActive = (href: string) => {
     }
   }
 
-  /* Selector de idioma: separado de los enlaces por una línea fina; el actual, más marcado */
-  .lang-sep {
-    width: 1px;
-    height: 40%;
-    margin-inline: 6px;
-    background: currentColor;
-    opacity: 0.18;
-  }
+  /* Selector de idioma (en la píldora lateral): el actual, más marcado */
   .lang-link {
     display: inline-flex;
     height: 100%;
@@ -202,6 +219,55 @@ const isActive = (href: string) => {
   @media (hover: hover) {
     .lang-link:hover {
       opacity: 1;
+    }
+  }
+
+  /* ---------- Píldora lateral: vidrio líquido ---------- */
+  .nav-side,
+  .goo {
+    display: none;
+  }
+  .goo-defs {
+    position: absolute;
+  }
+  .side-inner {
+    display: flex;
+    height: 100%;
+    align-items: center;
+    gap: 6px;
+  }
+  .side-cta {
+    display: inline-flex;
+    height: 100%;
+    align-items: center;
+    gap: 10px;
+    padding: 0 5px 0 16px;
+    border-radius: 9999px;
+    background: var(--color-brand);
+    color: #111;
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+    transition:
+      background-color 0.2s var(--ease-out-expo),
+      transform 0.15s var(--ease-out-expo);
+  }
+  .side-cta:active {
+    transform: scale(0.96);
+  }
+  .side-cta-dot {
+    display: grid;
+    place-items: center;
+    aspect-ratio: 1;
+    height: calc(100% - 8px);
+    border-radius: 9999px;
+    background: #111;
+    color: var(--color-brand);
+  }
+  @media (hover: hover) {
+    .side-cta:hover {
+      background: #ffd23f;
     }
   }
 
@@ -243,6 +309,70 @@ const isActive = (href: string) => {
     .lang-link {
       padding-inline: max(5px, 0.36 * var(--nu));
     }
+    /* El navbar se encoge un poco al escupir/tragar la píldora: desde su borde izquierdo */
+    .nav-pill {
+      transform-origin: left center;
+    }
+    /* Arriba a la derecha, a la altura del navbar y alineada con el hueco derecho del hero */
+    .nav-side {
+      display: block;
+      position: fixed;
+      top: calc(12px + 2.56 * var(--nu));
+      right: calc(12px + 7.57 * var(--nu));
+      height: max(46px, 3.48 * var(--nu));
+      padding: max(5px, 0.36 * var(--nu));
+      padding-left: max(8px, 0.5 * var(--nu));
+      border-radius: 9999px;
+      color: #1a1a1a;
+      /* Vidrio líquido: fondo translúcido, desenfoque con saturación y brillo en el borde de arriba */
+      background: rgb(255 255 255 / 0.6);
+      -webkit-backdrop-filter: blur(18px) saturate(180%);
+      backdrop-filter: blur(18px) saturate(180%);
+      box-shadow:
+        inset 0 1px 0 rgb(255 255 255 / 0.95),
+        inset 0 -1px 1px rgb(0 0 0 / 0.06),
+        inset 0 0 0 1px rgb(255 255 255 / 0.55);
+      /* Estado inicial (lo anima el script): invisible */
+      visibility: hidden;
+      opacity: 0;
+      will-change: transform, clip-path, opacity;
+      transition:
+        background-color 0.3s var(--ease-out-expo),
+        color 0.3s var(--ease-out-expo);
+    }
+    .side-cta {
+      padding-left: max(16px, 1.2 * var(--nu));
+      font-size: max(14px, 1.02 * var(--nu));
+    }
+    /* Capa de la fusión: detrás de las dos píldoras (solo asoma el puente entre ellas) */
+    .goo {
+      display: block;
+      position: fixed;
+      z-index: -1;
+      pointer-events: none;
+      opacity: 0;
+      filter: url(#nav-goo);
+      color: #fff;
+    }
+    .goo span {
+      position: absolute;
+      top: 0;
+      left: 0;
+      border-radius: 9999px;
+      background: currentColor;
+      will-change: transform;
+    }
+    #navbar:not([data-over-hero]) .goo {
+      color: #161616;
+    }
+    #navbar:not([data-over-hero]) .nav-side {
+      color: rgb(255 255 255 / 0.85);
+      background: rgb(28 28 28 / 0.55);
+      box-shadow:
+        inset 0 1px 0 rgb(255 255 255 / 0.18),
+        inset 0 -1px 1px rgb(0 0 0 / 0.3),
+        inset 0 0 0 1px rgb(255 255 255 / 0.08);
+    }
     .flag {
       width: max(20px, 1.4 * var(--nu));
       height: max(20px, 1.4 * var(--nu));
@@ -261,6 +391,154 @@ const isActive = (href: string) => {
     }).observe(hero);
   } else {
     header.removeAttribute("data-over-hero");
+  }
+
+  // ---------- Píldora lateral: el navbar la escupe al pasar por encima del botón del hero ----------
+  // Todo cuelga de un solo valor, p (0 = gota escondida bajo el final del navbar, 1 = píldora en su
+  // sitio), que mueve un muelle de Motion. De p salen la posición, el recorte (gota → píldora), el
+  // aplastamiento de líquido (según la velocidad), las opacidades y la fusión. Interrumpir es solo
+  // cambiar el destino del muelle conservando la velocidad: no hay saltos. Cada fotograma escribe
+  // transform, clip-path y opacity (nada de layout).
+  import { animate } from "motion";
+  const side = document.getElementById("nav-side");
+  const inner = side?.querySelector<HTMLElement>(".side-inner");
+  const goo = header.querySelector<HTMLElement>(".goo");
+  const gooA = goo?.querySelector<HTMLElement>(".goo-a");
+  const gooB = goo?.querySelector<HTMLElement>(".goo-b");
+  const pill = header.querySelector<HTMLElement>(".nav-pill")!;
+  const heroCta = document.querySelector<HTMLElement>("[data-hero-cta]");
+  const desktop = matchMedia("(min-width: 64rem)");
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)");
+
+  if (side && inner && goo && gooA && gooB) {
+    const clamp = (v: number, lo = 0, hi = 1) => Math.min(hi, Math.max(lo, v));
+    // Medidas (se recalculan al cambiar el tamaño): píldora, su sitio y el final del navbar
+    let g = { w: 0, h: 0, left: 0, top: 0, navRight: 0, fromX: 0 };
+    const measure = () => {
+      const w = side.offsetWidth;
+      const h = side.offsetHeight;
+      const cs = getComputedStyle(side);
+      const left = innerWidth - parseFloat(cs.right) - w;
+      const top = parseFloat(cs.top);
+      const navRight = header.getBoundingClientRect().left + pill.offsetLeft + pill.offsetWidth;
+      // La gota sale medio escondida bajo el final del navbar
+      g = { w, h, left, top, navRight, fromX: navRight - h * 0.9 - left };
+      // La capa de la fusión cubre del final del navbar hasta un poco más allá
+      const gl = navRight - h * 2;
+      Object.assign(goo.style, { left: `${gl}px`, top: `${top - 20}px`, width: `${h * 4.5}px`, height: `${h + 40}px` });
+      Object.assign(gooA.style, { width: `${h * 2}px`, height: `${h}px`, transform: `translate(0px, 20px)` });
+      Object.assign(gooB.style, { width: `${h}px`, height: `${h}px` });
+    };
+
+    let p = 0;
+    let v = 0; // velocidad de p (por segundo)
+    let lastT = 0;
+    const render = () => {
+      const { w, h, left, fromX } = g;
+      // Al principio avanza despacio (el puente de líquido se estira) y luego sale disparada
+      const travel = Math.sign(p) * Math.abs(p) ** 1.6;
+      const x = fromX * (1 - travel);
+      // Gota → píldora: el recorte se abre un poco por detrás del viaje
+      const open = clamp((p - 0.18) / 0.62);
+      const clipRight = (w - h) * (1 - open);
+      // Líquido: se aplasta cuanto más rápido va
+      const squash = 1 - Math.min(0.2, Math.abs(v) * 0.045);
+      side.style.transform = `translate3d(${x}px, 0, 0) scaleY(${squash})`;
+      side.style.clipPath = `inset(0px ${clipRight}px 0px 0px round ${h / 2}px)`;
+      // La píldora de vidrio aparece cuando la gota ya se ha separado; antes se ve la gota de la fusión
+      side.style.opacity = String(clamp((p - 0.22) / 0.18));
+      const io = clamp((p - 0.62) / 0.3);
+      inner.style.opacity = String(io);
+      inner.style.transform = `translate3d(${-12 * (1 - io)}px, 0, 0)`;
+      // Fusión: solo mientras la gota está pegada o recién separada del navbar
+      goo.style.opacity = String(p < 0.015 ? 0 : clamp((0.42 - p) / 0.14));
+      gooB.style.transform = `translate3d(${left + x - (g.navRight - h * 2)}px, 20px, 0) scaleY(${squash})`;
+      side.style.visibility = p <= 0.001 && target === 0 ? "hidden" : "visible";
+    };
+
+    let target = 0;
+    let ctl: ReturnType<typeof animate> | null = null;
+    const go = (to: number) => {
+      target = to;
+      side.inert = to === 0;
+      ctl?.stop();
+      if (reduce.matches) {
+        p = to;
+        v = 0;
+        render();
+        return;
+      }
+      lastT = performance.now();
+      // Al salir: muelle que se pasa un poco (rebote de líquido). Al volver: más amortiguado.
+      const spring = to === 1 ? { stiffness: 150, damping: 17, mass: 1 } : { stiffness: 190, damping: 24, mass: 1 };
+      ctl = animate(p, to, {
+        type: "spring",
+        ...spring,
+        velocity: v,
+        restDelta: 0.0005,
+        onUpdate: (val: number) => {
+          const t = performance.now();
+          const dt = Math.max(1, t - lastT) / 1000;
+          v = (val - p) / dt;
+          lastT = t;
+          p = val;
+          render();
+        },
+        onComplete: () => {
+          v = 0;
+          render();
+        },
+      });
+      // El navbar «da un golpe» al escupirla y al tragársela
+      animate(pill, { scaleX: [1, 1.022, 1], scaleY: [1, 0.94, 1] }, { duration: 0.42, delay: to === 1 ? 0 : 0.22, ease: [0.22, 1, 0.36, 1] });
+    };
+
+    // El botón «Inscriu-te ara» del hero desaparece cuando el navbar pasa por encima (y vuelve al subir).
+    // Su animación de entrada (.reveal-in) deja fijados opacity/transform: se quita al acabar.
+    let ctaAnim: ReturnType<typeof animate> | null = null;
+    const ctaVisible = (on: boolean) => {
+      if (!heroCta) return;
+      heroCta.classList.remove("reveal-in");
+      ctaAnim?.stop();
+      heroCta.style.pointerEvents = on ? "" : "none";
+      ctaAnim = animate(
+        heroCta,
+        on ? { opacity: 1, scale: 1, filter: "blur(0px)" } : { opacity: 0, scale: 0.86, filter: "blur(4px)" },
+        reduce.matches ? { duration: 0 } : { duration: on ? 0.4 : 0.28, ease: [0.22, 1, 0.36, 1] },
+      );
+    };
+    heroCta?.addEventListener("animationend", () => heroCta.classList.remove("reveal-in"), { once: true });
+
+    // ¿El navbar ya pasa por encima del botón del hero? (sin botón, p. ej. en otra página: siempre)
+    const over = () => !heroCta || heroCta.getBoundingClientRect().top < pill.getBoundingClientRect().bottom;
+    let shown = false;
+    let raf = 0;
+    const check = () => {
+      raf = 0;
+      const next = desktop.matches && over();
+      if (next === shown) return;
+      shown = next;
+      measure();
+      go(next ? 1 : 0);
+      ctaVisible(!next);
+    };
+    measure();
+    render();
+    // Al cargar ya bajado: aparece directamente, sin animar
+    if (desktop.matches && over()) {
+      shown = true;
+      target = 1;
+      p = 1;
+      side.inert = false;
+      render();
+      ctaVisible(false);
+    }
+    addEventListener("scroll", () => (raf ||= requestAnimationFrame(check)), { passive: true });
+    addEventListener("resize", () => {
+      measure();
+      render();
+      raf ||= requestAnimationFrame(check);
+    });
   }
 
   const setOpen = (open: boolean) => {

@@ -27,11 +27,11 @@ import personal from "../assets/activitats/personal.jpg";
 
 const photos = { gap, hiit, tono, core, tabata, estiraments, abdominals, personal } satisfies Record<ActivityId, ImageMetadata>;
 const contact = localePath(lang, "/contact/");
-// Carrusel en bucle: las actividades van tres veces seguidas y la activa se mantiene en la copia del
-// medio (al pasar a otra copia, el script salta sin animación a la misma tarjeta del medio). Las
-// copias de los lados responden al ratón, pero no al tabulador ni al lector de pantalla, y no salen
-// en móvil.
-const loop = [0, 1, 2].flatMap((copy) => activities.map((a) => ({ a, copy })));
+// Carrusel con tope (orden del dueño, 2026-11-27: sin bucle; al llegar al final no se puede seguir).
+// Entrenament personal va en el medio de la fila: así, al entrar, se abre centrado (otra orden del
+// dueño) y hay actividades a los dos lados.
+const order = activities.filter((a) => a.id !== "personal");
+order.splice(3, 0, activities.find((a) => a.id === "personal")!);
 // Punto de enfoque de cada foto (% x, % y): lo que se ve en la tarjeta abierta y en la tira cerrada
 const focus: Record<ActivityId, [number, number]> = {
   hiit: [35, 55],
@@ -52,8 +52,7 @@ const focus: Record<ActivityId, [number, number]> = {
   <div class="rail" data-rail>
     <div class="track" data-track>
     {
-      loop.map(({ a, copy }) => {
-        const clone = copy !== 1;
+      order.map((a) => {
         const isPersonal = a.id === "personal";
         const name = a.name[lang];
         const meta = isPersonal
@@ -63,9 +62,7 @@ const focus: Record<ActivityId, [number, number]> = {
           <article
             class="card"
             data-id={a.id}
-            data-clone={clone || undefined}
-            data-active={(!clone && isPersonal) || undefined}
-            aria-hidden={clone ? "true" : undefined}
+            data-active={isPersonal || undefined}
             style={`--fx:${focus[a.id][0]};--fy:${focus[a.id][1]}`}
           >
             {/* Misma foto dos veces (el navegador la descarga una vez): en B/N y en color encima. Al
@@ -78,7 +75,7 @@ const focus: Record<ActivityId, [number, number]> = {
             <div class="shade" aria-hidden="true" />
 
             {/* Tira cerrada: toda la tarjeta es el botón que la abre */}
-            <button type="button" class="mini" tabindex={clone ? -1 : undefined} aria-label={`${t("act.see")} ${name}`} aria-expanded={!clone && isPersonal ? "true" : "false"}>
+            <button type="button" class="mini" aria-label={`${t("act.see")} ${name}`} aria-expanded={isPersonal ? "true" : "false"}>
               <span class="mini-top">{isPersonal ? t("act.personalTop") : durationLabel(a.id).replace(" min", "′")}</span>
               <span class="mini-name">{name}</span>
               <span class="mini-when">
@@ -86,6 +83,9 @@ const focus: Record<ActivityId, [number, number]> = {
                 <span class="mini-time" data-next-time>{isPersonal ? t("act.byAppt") : ""}</span>
               </span>
             </button>
+
+            {/* Barra de espera del hover: se llena mientras el ratón se queda encima de la tira */}
+            <span class="dwell" aria-hidden="true" />
 
             {/* Tarjeta abierta */}
             <div class="full">
@@ -107,13 +107,13 @@ const focus: Record<ActivityId, [number, number]> = {
                     <>
                       <p class="book-label">{t("act.schedule")}</p>
                       <p class="book-time book-word">{t("act.tailored")}</p>
-                      <a href={site.phoneHref} class="btn btn-gold" tabindex={clone ? -1 : undefined}>{t("cta.call")}</a>
+                      <a href={site.phoneHref} class="btn btn-gold">{t("cta.call")}</a>
                     </>
                   ) : (
                     <>
                       <p class="book-label" data-next-when>{t("act.next")}</p>
                       <p class="book-time" data-next-big>{durationLabel(a.id)}</p>
-                      <a href={contact} class="btn btn-gold" tabindex={clone ? -1 : undefined}>{t("act.book")}</a>
+                      <a href={contact} class="btn btn-gold">{t("act.book")}</a>
                     </>
                   )}
                 </div>
@@ -185,9 +185,6 @@ const focus: Record<ActivityId, [number, number]> = {
   .track {
     display: flex;
     gap: 10px;
-  }
-  .card[data-clone] {
-    display: none;
   }
   .card {
     position: relative;
@@ -317,8 +314,8 @@ const focus: Record<ActivityId, [number, number]> = {
       /* Márgenes a los lados (orden del dueño, 2026-11-27: de borde a borde se veía saturado);
          alineados con el titular del hero (7,17 % del panel) */
       padding: 96px calc(12px + (100vw - 24px) * 0.0717);
-      /* Encima va «Coneix-nos», que ya se separa del hero */
-      padding-top: clamp(96px, 8vw, 150px);
+      /* Pegada a «Coneix-nos»: las dos caben juntas en una pantalla */
+      padding-top: 48px;
     }
     /* Ventana de 5 tarjetas: la abierta en el centro y dos tiras a cada lado. Las demás quedan
        fuera, a los lados, y entran deslizando la fila (--shift, del script). */
@@ -329,7 +326,9 @@ const focus: Record<ActivityId, [number, number]> = {
       padding: 0;
       overflow-x: clip;
       overflow-y: visible;
-      height: clamp(520px, 72vh, 720px);
+      /* Lo que queda de la pantalla tras el navbar (~140 px), el titular de Coneix-nos (2 líneas a 1,12),
+         la separación (48 px) y un margen abajo (24 px) */
+      height: clamp(380px, calc(100svh - 140px - 2.24 * var(--about-title-fs) - 72px), 760px);
     }
     .track {
       height: 100%;
@@ -337,9 +336,6 @@ const focus: Record<ActivityId, [number, number]> = {
       transform: translate3d(var(--shift, 0px), 0, 0);
       transition: transform 0.5s var(--ease-out-expo);
       will-change: transform;
-    }
-    .card[data-clone] {
-      display: block;
     }
     .card {
       flex: none;
@@ -355,11 +351,6 @@ const focus: Record<ActivityId, [number, number]> = {
     }
     .card[data-active] {
       width: var(--open-w, 50%);
-    }
-    /* Salto sin animación al pasar de una copia a otra del bucle */
-    .track[data-jump],
-    .track[data-jump] * {
-      transition: none !important;
     }
     /* En la referencia el fondo es claro y las tarjetas destacan solas; sobre negro se les da un
        escenario gris muy oscuro detrás, sombra para separarlas de él y un borde con brillo arriba */
@@ -469,6 +460,34 @@ const focus: Record<ActivityId, [number, number]> = {
         scale: 1.04;
       }
     }
+    /* Espera del hover (orden del dueño, 2026-11-27: que no sea instantáneo): una línea en oro se llena
+       mientras el ratón sigue encima; al llenarse, se abre. Si el ratón se va, vuelve a cero. */
+    .dwell {
+      position: absolute;
+      left: 16px;
+      right: 16px;
+      bottom: 12px;
+      height: 3px;
+      border-radius: 9999px;
+      background: var(--color-brand);
+      transform: scaleX(0);
+      transform-origin: left center;
+      opacity: 0;
+      pointer-events: none;
+      transition:
+        transform 0.25s var(--ease-out-expo),
+        opacity 0.25s var(--ease-out-expo);
+    }
+    .card[data-arming] .dwell {
+      transform: scaleX(1);
+      opacity: 1;
+      transition:
+        transform var(--dwell, 1000ms) linear,
+        opacity 0.15s linear;
+    }
+    .card[data-active] .dwell {
+      display: none;
+    }
 
     .full {
       padding: 22px;
@@ -576,17 +595,19 @@ const focus: Record<ActivityId, [number, number]> = {
       card.querySelector("[data-next-big]")!.textContent = n.start;
     });
 
-    // ---------- Carrusel en bucle ----------
+    // ---------- Carrusel con tope ----------
     const track = rail.querySelector<HTMLElement>("[data-track]")!;
-    const n = cards.length / 3; // actividades (las tarjetas van tres veces)
+    const n = cards.length;
     const GAP = 12;
-    // Al entrar se abre Entrenament personal, la tarjeta en oro (orden del dueño, 2026-11-27)
-    const start = Math.max(0, cards.slice(n, 2 * n).findIndex((c) => c.dataset.id === "personal"));
-    let k = n + start; // índice de la activa en la fila
+    const SHOWN = 5; // tarjetas a la vista
+    // Al entrar se abre Entrenament personal (orden del dueño, 2026-11-27)
+    let k = Math.max(0, cards.findIndex((c) => c.dataset.id === "personal")); // índice de la activa
     let stripW = 160;
 
-    // Desplaza la fila para que la activa quede en el centro (dos tiras a cada lado)
-    const place = () => track.style.setProperty("--shift", `${-(k - 2) * (stripW + GAP)}px`);
+    // Primera tarjeta a la vista: la activa en el centro (dos tiras a cada lado) salvo en los extremos,
+    // donde la fila se para y la activa se va hacia el borde (sin huecos vacíos)
+    const first = () => Math.min(Math.max(k - 2, 0), Math.max(n - SHOWN, 0));
+    const place = () => track.style.setProperty("--shift", `${-first() * (stripW + GAP)}px`);
     // Medidas: la abierta ocupa el 52 % de la ventana y las 4 tiras se reparten el resto
     const measure = () => {
       const v = rail.clientWidth;
@@ -605,47 +626,55 @@ const focus: Record<ActivityId, [number, number]> = {
       place();
     };
 
-    // Al salir de la copia del medio, salto sin animación a la misma tarjeta del medio
-    let settle = 0;
-    const normalize = () => {
-      if (k >= n && k < 2 * n) return;
-      k = k < n ? k + n : k - n;
-      track.setAttribute("data-jump", "");
-      setActive();
-      void track.offsetWidth; // aplica el salto antes de devolver las transiciones
-      track.removeAttribute("data-jump");
-    };
+    // Tope: no se pasa de la primera ni de la última
     const go = (next: number) => {
-      if (next === k) return;
-      k = next;
+      const j = Math.min(Math.max(next, 0), n - 1);
+      if (j === k) return;
+      k = j;
       setActive();
-      clearTimeout(settle);
-      settle = window.setTimeout(normalize, 520);
     };
 
     setActive();
     measure();
     new ResizeObserver(measure).observe(rail);
 
-    // Se abre al pasar el ratón, al instante (orden del dueño, 2026-11-27). Al abrirse una tira, la
-    // fila se desliza y las tarjetas pasan por debajo del cursor: mientras se mueve (BUSY ms) el ratón
-    // no cambia la activa, o encadenaría cambios en cualquier dirección. Después, si se sigue
-    // moviendo hacia un lado, la fila sigue avanzando hacia ese lado.
-    const BUSY = 380;
-    let busyUntil = 0;
+    // Se abre al dejar el ratón encima un momento (orden del dueño, 2026-11-27: antes era al instante y
+    // se hacía brusco). Mientras espera, la línea en oro de la tira se llena (DWELL ms); si el ratón se
+    // va, se cancela. El clic y el teclado abren al momento. Al abrirse, la fila se desliza y bajo el
+    // cursor queda otra tira: esa no empieza a esperar hasta que el ratón se mueve.
+    const DWELL = 1000;
+    const SLIDE = 450; // lo que tarda la fila en deslizarse
+    rail.style.setProperty("--dwell", `${DWELL}ms`);
+    let timer = 0;
+    let arming = -1;
+    let slideUntil = 0;
     let lastX = -1e9;
+    const disarm = () => {
+      clearTimeout(timer);
+      if (arming >= 0) cards[arming].removeAttribute("data-arming");
+      arming = -1;
+    };
+    const open = (j: number) => {
+      disarm();
+      slideUntil = performance.now() + SLIDE;
+      go(j);
+    };
     cards.forEach((card, j) => {
       const mini = card.querySelector<HTMLElement>(".mini");
-      mini?.addEventListener("click", () => go(j));
-      mini?.addEventListener("focus", () => go(j));
+      mini?.addEventListener("click", () => open(j));
+      mini?.addEventListener("focus", () => open(j));
       card.addEventListener("pointermove", (e) => {
-        if (e.pointerType !== "mouse" || j === k) return;
-        const t = performance.now();
-        // Un temblor del ratón con el cursor quieto tampoco cuenta
-        if (t < busyUntil || Math.abs(e.clientX - lastX) < 8) return;
+        if (e.pointerType !== "mouse" || j === k || j === arming) return;
+        // Mientras la fila se desliza, o sin mover de verdad el ratón, no empieza a esperar
+        if (performance.now() < slideUntil || Math.abs(e.clientX - lastX) < 4) return;
         lastX = e.clientX;
-        busyUntil = t + BUSY;
-        go(j);
+        disarm();
+        arming = j;
+        card.setAttribute("data-arming", "");
+        timer = window.setTimeout(() => open(j), DWELL);
+      });
+      card.addEventListener("pointerleave", () => {
+        if (arming === j) disarm();
       });
     });
     // Teclado: flechas izquierda/derecha
@@ -653,8 +682,7 @@ const focus: Record<ActivityId, [number, number]> = {
       if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
       if (!matchMedia("(min-width: 64rem)").matches) return;
       e.preventDefault();
-      normalize();
-      go(k + (e.key === "ArrowLeft" ? -1 : 1));
+      open(k + (e.key === "ArrowLeft" ? -1 : 1));
       cards[k].querySelector<HTMLElement>(".mini")?.focus({ preventScroll: true });
     });
 
@@ -666,7 +694,7 @@ const focus: Record<ActivityId, [number, number]> = {
           if (!e.isIntersecting) return;
           io.disconnect();
           // Escalonado de izquierda a derecha entre las 5 que se ven
-          cards.forEach((c, j) => c.style.setProperty("--vi", String(Math.max(0, j - (k - 2)))));
+          cards.forEach((c, j) => c.style.setProperty("--vi", String(Math.max(0, j - first()))));
           rail.setAttribute("data-entering", "");
           rail.removeAttribute("data-pending");
           // Al terminar, sin retrasos: que abrir una tarjeta responda al momento
