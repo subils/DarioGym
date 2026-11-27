@@ -15,6 +15,12 @@ pendiente de decidir el i18n). Los comentarios del código, en español.
   segunda tipografía: titulares deportivos, condensados y gruesos, estilo Futura Condensed de Nike;
   un solo peso, ya muy grueso). Sin islas: solo `<script>` pequeños en los componentes.
 
+## Repositorio y despliegue
+
+- GitHub (público): https://github.com/subils/DarioGym, rama `main`.
+- Vercel: proyecto `dario-gym`, conectado al repo (cada push a `main` despliega a producción).
+  Producción: https://dario-gym.vercel.app. Aún no apunta a `dariogym.es` (sigue en WordPress).
+
 ## Comandos
 
 ```
