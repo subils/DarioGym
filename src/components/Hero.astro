@@ -6,7 +6,10 @@
 // Marco de Mathey: el panel claro va dentro de la sección con 8–12 px de margen negro.
 import { Image } from "astro:assets";
 import { cta, site } from "../lib/site";
+import { localePath, toLang, useT } from "../i18n/ui";
 import Icon from "./Icon.astro";
+const lang = toLang(Astro.currentLocale);
+const t = useT(lang);
 // Modelo con el logo de Dario en la camiseta, CON su fondo de estudio (como la referencia): sin recorte
 // no hay bordes que delaten la foto. Los lados se funden con el panel con una máscara.
 import modelo from "../assets/hero/modelo-estudio.jpg";
@@ -15,10 +18,10 @@ import modelo from "../assets/hero/modelo-estudio.jpg";
 <section id="hero" class="hero relative w-full p-2 md:p-3" aria-labelledby="hero-title">
   <div class="panel relative isolate h-full overflow-hidden rounded-2xl bg-hero text-graphite">
     <div class="intro">
-      <h1 id="hero-title" class="title reveal-in" style="--i:1">Desperta el<br />potencial</h1>
+      <h1 id="hero-title" class="title reveal-in" style="--i:1">{t("hero.title1")}<br />{t("hero.title2")}</h1>
       <!-- Botón de alta con el círculo en el oro del logo (el mismo patrón que la píldora de la derecha) -->
-      <a href={cta.href} class="cta reveal-in" style="--i:2">
-        {cta.label}
+      <a href={localePath(lang, cta.href)} class="cta reveal-in" style="--i:2">
+        {t("cta.join")}
         <span class="cta-dot"><Icon name="arrow-right" class="size-[50%]" stroke={2.25} /></span>
       </a>
     </div>
@@ -30,15 +33,15 @@ import modelo from "../assets/hero/modelo-estudio.jpg";
         {
           site.hours.map((h) => (
             <div class="hours-row">
-              <dt>{h.days}</dt>
+              <dt>{h.days[lang]}</dt>
               <dd>{h.time}</dd>
             </div>
           ))
         }
       </dl>
 
-      <a href={site.phoneHref} class="pill" aria-label={`Truca'ns al ${site.phone}`}>
-        Truca’ns
+      <a href={site.phoneHref} class="pill" aria-label={`${t("cta.callAria")} ${site.phone}`}>
+        {t("cta.call")}
         <span class="pill-check"><Icon name="phone" class="size-[46%]" stroke={2} /></span>
       </a>
     </div>
@@ -47,7 +50,7 @@ import modelo from "../assets/hero/modelo-estudio.jpg";
       <div class="photo-layer depth">
       <Image
         src={modelo}
-        alt="Atleta d’esquena amb una samarreta de Dario Gym"
+        alt={t("hero.photoAlt")}
         widths={[800, 1200, 1624]}
         sizes="(min-width: 1024px) 66vw, 160vw"
         loading="eager"

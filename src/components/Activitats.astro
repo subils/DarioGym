@@ -1,0 +1,680 @@
+---
+// Activitats dirigides, debajo del hero. Composición de la referencia que dio el dueño
+// («Train by heart», 2026-11-27): titular a la izquierda, texto + botones a la derecha y una fila
+// de tarjetas altas; la activa se abre en grande y las demás quedan como tiras con el nombre en
+// vertical. Colores del logo: negro y oro (--color-brand). Lo claro es solo del hero.
+//
+// Datos y horario reales en src/lib/activitats.ts. La «pròxima classe» se calcula en el navegador
+// con la hora local; sin JS queda el resumen de días.
+import { Image } from "astro:assets";
+import { site } from "../lib/site";
+import { activities, daysLabel, durationLabel, weeklyCount, type ActivityId } from "../lib/activitats";
+import { localePath, toLang, useT } from "../i18n/ui";
+
+const lang = toLang(Astro.currentLocale);
+const t = useT(lang);
+
+// Fotos reales de Pexels (licencia libre, uso comercial sin atribución; ids en CLAUDE.md), a 2400 px.
+// Las de antes (de la web actual, varias hechas con IA) el dueño las descartó (2026-11-27).
+import gap from "../assets/activitats/gap.jpg";
+import hiit from "../assets/activitats/hiit.jpg";
+import tono from "../assets/activitats/tono.jpg";
+import core from "../assets/activitats/core.jpg";
+import tabata from "../assets/activitats/tabata.jpg";
+import estiraments from "../assets/activitats/estiraments.jpg";
+import abdominals from "../assets/activitats/abdominals.jpg";
+import personal from "../assets/activitats/personal.jpg";
+
+const photos = { gap, hiit, tono, core, tabata, estiraments, abdominals, personal } satisfies Record<ActivityId, ImageMetadata>;
+const contact = localePath(lang, "/contact/");
+// Carrusel en bucle: las actividades van tres veces seguidas y la activa se mantiene en la copia del
+// medio (al pasar a otra copia, el script salta sin animación a la misma tarjeta del medio). Las
+// copias de los lados responden al ratón, pero no al tabulador ni al lector de pantalla, y no salen
+// en móvil.
+const loop = [0, 1, 2].flatMap((copy) => activities.map((a) => ({ a, copy })));
+// Punto de enfoque de cada foto (% x, % y): lo que se ve en la tarjeta abierta y en la tira cerrada
+const focus: Record<ActivityId, [number, number]> = {
+  hiit: [35, 55],
+  gap: [45, 60],
+  tono: [50, 28],
+  core: [60, 40],
+  tabata: [30, 60],
+  estiraments: [45, 70],
+  abdominals: [35, 50],
+  personal: [55, 45],
+};
+---
+
+<section id="activitats" class="act" aria-labelledby="act-title">
+  <!-- Sin cabecera visible (orden del dueño, 2026-11-27): las tarjetas hablan solas -->
+  <h2 id="act-title" class="sr-only">{t("act.title")}</h2>
+
+  <div class="rail" data-rail>
+    <div class="track" data-track>
+    {
+      loop.map(({ a, copy }) => {
+        const clone = copy !== 1;
+        const isPersonal = a.id === "personal";
+        const name = a.name[lang];
+        const meta = isPersonal
+          ? t("act.personalMeta")
+          : `${durationLabel(a.id)} · ${daysLabel(a.id, lang)} · ${weeklyCount(a.id)} ${t("act.perWeek")}`;
+        return (
+          <article
+            class="card"
+            data-id={a.id}
+            data-clone={clone || undefined}
+            data-active={(!clone && isPersonal) || undefined}
+            aria-hidden={clone ? "true" : undefined}
+            style={`--fx:${focus[a.id][0]};--fy:${focus[a.id][1]}`}
+          >
+            {/* Misma foto dos veces (el navegador la descarga una vez): en B/N y en color encima. Al
+                abrir solo cambia la opacidad de la de color, que va en la GPU; animar el filtro
+                repintaba las fotos en cada fotograma. */}
+            <div class="media" aria-hidden="true">
+              <Image src={photos[a.id]} alt="" widths={[640, 960, 1280, 1600, 2000, 2400]} sizes="(min-width: 1024px) 75vw, 90vw" quality={90} class="card-img img-bw" />
+              <Image src={photos[a.id]} alt="" widths={[640, 960, 1280, 1600, 2000, 2400]} sizes="(min-width: 1024px) 75vw, 90vw" quality={90} class="card-img img-color" />
+            </div>
+            <div class="shade" aria-hidden="true" />
+
+            {/* Tira cerrada: toda la tarjeta es el botón que la abre */}
+            <button type="button" class="mini" tabindex={clone ? -1 : undefined} aria-label={`${t("act.see")} ${name}`} aria-expanded={!clone && isPersonal ? "true" : "false"}>
+              <span class="mini-top">{isPersonal ? t("act.personalTop") : durationLabel(a.id).replace(" min", "′")}</span>
+              <span class="mini-name">{name}</span>
+              <span class="mini-when">
+                <span class="mini-day" data-next-day>{isPersonal ? "" : daysLabel(a.id, lang)}</span>
+                <span class="mini-time" data-next-time>{isPersonal ? t("act.byAppt") : ""}</span>
+              </span>
+            </button>
+
+            {/* Tarjeta abierta */}
+            <div class="full">
+              <div class="full-top">
+                <span class="chip">
+                  <span class="live-dot" aria-hidden="true" />
+                  <span data-next-label>{isPersonal ? t("act.yourTime") : daysLabel(a.id, lang)}</span>
+                </span>
+              </div>
+
+              <div class="full-bottom">
+                <div class="full-info">
+                  <p class="meta">{meta}</p>
+                  <h3 class="full-name">{name}</h3>
+                  <p class="desc">{a.description[lang]}</p>
+                </div>
+                <div class="book">
+                  {isPersonal ? (
+                    <>
+                      <p class="book-label">{t("act.schedule")}</p>
+                      <p class="book-time book-word">{t("act.tailored")}</p>
+                      <a href={site.phoneHref} class="btn btn-gold" tabindex={clone ? -1 : undefined}>{t("cta.call")}</a>
+                    </>
+                  ) : (
+                    <>
+                      <p class="book-label" data-next-when>{t("act.next")}</p>
+                      <p class="book-time" data-next-big>{durationLabel(a.id)}</p>
+                      <a href={contact} class="btn btn-gold" tabindex={clone ? -1 : undefined}>{t("act.book")}</a>
+                    </>
+                  )}
+                </div>
+              </div>
+            </div>
+          </article>
+        );
+      })
+    }
+    </div>
+  </div>
+</section>
+
+<style>
+  .act {
+    padding: 80px 20px 64px;
+  }
+
+  /* ---------- Piezas comunes ---------- */
+  .live-dot {
+    position: relative;
+    width: 8px;
+    height: 8px;
+    border-radius: 9999px;
+    background: var(--color-brand);
+    box-shadow: 0 0 0 3px rgb(255 195 0 / 0.22);
+    flex-shrink: 0;
+  }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 48px;
+    padding-inline: 22px;
+    border-radius: 9999px;
+    font-size: 15px;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+    transition:
+      background-color 0.2s var(--ease-out-expo),
+      transform 0.15s var(--ease-out-expo);
+  }
+  .btn:active {
+    transform: scale(0.96);
+  }
+  .btn-gold {
+    background: var(--color-brand);
+    color: #111;
+  }
+  @media (hover: hover) {
+    .btn-gold:hover {
+      background: #ffd23f;
+    }
+  }
+
+  /* ---------- Tarjetas (móvil: carrusel con todas abiertas) ---------- */
+  .rail {
+    margin-inline: -20px;
+    padding-inline: 20px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: 20px;
+    scrollbar-width: none;
+  }
+  .rail::-webkit-scrollbar {
+    display: none;
+  }
+  .track {
+    display: flex;
+    gap: 10px;
+  }
+  .card[data-clone] {
+    display: none;
+  }
+  .card {
+    position: relative;
+    flex: 0 0 calc(100vw - 72px);
+    height: 520px;
+    overflow: hidden;
+    border-radius: 24px;
+    background: #141414;
+    scroll-snap-align: start;
+    isolation: isolate;
+  }
+  /* Borde fino: sobre negro, las tarjetas oscuras necesitan contorno */
+  .card::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.09);
+    pointer-events: none;
+  }
+  .media {
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    transition: scale 0.6s var(--ease-out-expo);
+  }
+  .card-img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: calc(var(--fx, 50) * 1%) calc(var(--fy, 50) * 1%);
+  }
+  /* En móvil todas van abiertas y en color */
+  .img-bw {
+    display: none;
+  }
+  .img-color {
+    filter: brightness(0.8);
+  }
+  .shade {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background:
+      linear-gradient(to bottom, rgb(0 0 0 / 0.45), transparent 26%),
+      linear-gradient(to top, rgb(0 0 0 / 0.9), rgb(0 0 0 / 0.35) 45%, transparent 70%);
+  }
+  .mini {
+    display: none;
+  }
+  .full {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 18px;
+  }
+  .full-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    height: 34px;
+    padding: 0 14px 0 12px;
+    border-radius: 9999px;
+    /* Sin backdrop-filter: el desenfoque se recalculaba en cada fotograma al abrir la tarjeta */
+    background: rgb(10 10 10 / 0.72);
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.14);
+    font-size: 13px;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+  .full-bottom {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+  .meta {
+    font-size: 13px;
+    color: rgb(255 255 255 / 0.7);
+  }
+  .full-name {
+    margin-top: 6px;
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: 44px;
+    line-height: 1;
+    text-transform: uppercase;
+  }
+  .desc {
+    margin-top: 10px;
+    max-width: 30rem;
+    font-size: 14px;
+    line-height: 1.5;
+    color: rgb(255 255 255 / 0.72);
+  }
+  .book {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 14px;
+  }
+  .book-label {
+    width: 100%;
+    font-size: 13px;
+    color: rgb(255 255 255 / 0.7);
+  }
+  .book-time {
+    font-family: var(--font-display);
+    font-size: 40px;
+    line-height: 1;
+    color: var(--color-brand);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* ---------- Escritorio: la fila de la referencia ---------- */
+  @media (min-width: 64rem) {
+    .act {
+      /* Márgenes a los lados (orden del dueño, 2026-11-27: de borde a borde se veía saturado);
+         alineados con el titular del hero (7,17 % del panel) */
+      padding: 96px calc(12px + (100vw - 24px) * 0.0717);
+      /* Encima va «Coneix-nos», que ya se separa del hero */
+      padding-top: clamp(96px, 8vw, 150px);
+    }
+    /* Ventana de 5 tarjetas: la abierta en el centro y dos tiras a cada lado. Las demás quedan
+       fuera, a los lados, y entran deslizando la fila (--shift, del script). */
+    .rail {
+      position: relative;
+      isolation: isolate;
+      margin: 0;
+      padding: 0;
+      overflow-x: clip;
+      overflow-y: visible;
+      height: clamp(520px, 72vh, 720px);
+    }
+    .track {
+      height: 100%;
+      gap: var(--gap, 12px);
+      transform: translate3d(var(--shift, 0px), 0, 0);
+      transition: transform 0.5s var(--ease-out-expo);
+      will-change: transform;
+    }
+    .card[data-clone] {
+      display: block;
+    }
+    .card {
+      flex: none;
+      width: var(--strip-w, 160px);
+      height: 100%;
+      border-radius: 28px;
+      /* Solo cambia el ancho: lo de dentro mide siempre lo mismo (--open-w), así que no se recoloca */
+      contain: layout paint;
+      transition:
+        width 0.5s var(--ease-out-expo),
+        opacity 0.8s var(--ease-out-expo),
+        translate 0.8s var(--ease-out-expo);
+    }
+    .card[data-active] {
+      width: var(--open-w, 50%);
+    }
+    /* Salto sin animación al pasar de una copia a otra del bucle */
+    .track[data-jump],
+    .track[data-jump] * {
+      transition: none !important;
+    }
+    /* En la referencia el fondo es claro y las tarjetas destacan solas; sobre negro se les da un
+       escenario gris muy oscuro detrás, sombra para separarlas de él y un borde con brillo arriba */
+    .rail::before {
+      content: "";
+      position: absolute;
+      inset: -90px 0 -70px;
+      z-index: -1;
+      background: radial-gradient(ellipse 60% 55% at 50% 55%, #1d1d1d, rgb(0 0 0 / 0) 100%);
+      pointer-events: none;
+    }
+    .card::after {
+      box-shadow:
+        inset 0 0 0 1px rgb(255 255 255 / 0.12),
+        inset 0 1px 0 rgb(255 255 255 / 0.18);
+    }
+    .card[data-active]::after {
+      box-shadow:
+        inset 0 0 0 1px rgb(255 195 0 / 0.4),
+        inset 0 1px 0 rgb(255 255 255 / 0.2);
+    }
+
+    /* La foto, la sombra y el contenido miden lo que la tarjeta abierta (--open-w, del script) y
+       van centrados: la tarjeta solo los recorta, no se redimensionan ni se repintan al animar. */
+    .media,
+    .shade {
+      left: 50%;
+      right: auto;
+      width: var(--open-w, 100%);
+      translate: -50% 0;
+      will-change: transform;
+    }
+    .full {
+      right: auto;
+      width: var(--open-w, 100%);
+    }
+    /* En la tira cerrada, la foto se desplaza para que quede centrado su punto de enfoque (y al
+       abrirse vuelve al centro con un translate, que va en la GPU) */
+    .media {
+      transition:
+        translate 0.45s var(--ease-out-expo),
+        scale 0.6s var(--ease-out-expo);
+    }
+    .card:not([data-active]) .media {
+      translate: calc(-50% - (var(--fx, 50) - 50) * 1%) 0;
+    }
+
+    /* Cerradas: en blanco y negro, como la referencia; la abierta, en color (fundido de opacidad) */
+    .img-bw {
+      display: block;
+      filter: grayscale(1) brightness(0.9) contrast(1.05);
+    }
+    .img-color {
+      filter: none;
+      opacity: 0;
+      transition: opacity 0.45s var(--ease-out-expo);
+    }
+    .card[data-active] .img-color {
+      opacity: 1;
+    }
+
+    .mini {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 24px 8px 22px;
+      text-align: center;
+      cursor: pointer;
+      transition: opacity 0.25s var(--ease-out-expo);
+    }
+    .mini-top {
+      font-size: 13px;
+      font-weight: 500;
+      color: rgb(255 255 255 / 0.65);
+    }
+    .mini-name {
+      margin-top: auto;
+      writing-mode: vertical-rl;
+      rotate: 180deg;
+      font-family: var(--font-display);
+      font-size: clamp(26px, 2.3vw, 36px);
+      line-height: 1;
+      text-transform: uppercase;
+      letter-spacing: 0.01em;
+      white-space: nowrap;
+    }
+    .mini-when {
+      margin-top: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .mini-day {
+      font-size: 11px;
+      color: rgb(255 255 255 / 0.55);
+    }
+    .mini-time {
+      font-size: 14px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+    @media (hover: hover) {
+      .card:not([data-active]):hover .media {
+        scale: 1.04;
+      }
+    }
+
+    .full {
+      padding: 22px;
+      opacity: 0;
+      visibility: hidden;
+      transition:
+        opacity 0.2s var(--ease-out-expo),
+        visibility 0s 0.2s;
+    }
+    .card[data-active] .mini {
+      opacity: 0;
+      pointer-events: none;
+    }
+    .card[data-active] .full {
+      opacity: 1;
+      visibility: visible;
+      /* Aparece cuando la tarjeta casi ha terminado de abrirse */
+      transition:
+        opacity 0.3s var(--ease-out-expo) 0.08s,
+        visibility 0s;
+    }
+    .full-bottom {
+      flex-direction: row;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 24px;
+    }
+    .full-name {
+      font-size: clamp(48px, 4.4vw, 76px);
+    }
+    .book {
+      flex-direction: column;
+      align-items: flex-end;
+      flex-wrap: nowrap;
+      text-align: right;
+      flex-shrink: 0;
+    }
+    .book-label {
+      width: auto;
+    }
+    .book-time {
+      font-size: clamp(48px, 4.6vw, 80px);
+      margin-bottom: 14px;
+    }
+    /* «A mida» / «A medida» / «Tailored»: una palabra, no una hora; más pequeña para que quepa */
+    .book-word {
+      font-size: clamp(36px, 3vw, 54px);
+    }
+
+
+    /* Entrada al llegar a la sección (solo si hay JS: lo pone el script) */
+    .rail[data-pending] .card {
+      opacity: 0;
+      translate: 0 40px;
+    }
+    .rail[data-entering] .card {
+      transition-delay: 0s, calc(var(--vi, 0) * 70ms), calc(var(--vi, 0) * 70ms);
+    }
+  }
+</style>
+
+<script>
+  import { timetable, type ActivityId } from "../lib/activitats";
+  import { dayNames, toLang, ui } from "../i18n/ui";
+
+  const lang = toLang(document.documentElement.lang);
+  const tr = ui[lang];
+  const toMin = (t: string) => {
+    const [h, m] = t.split(":").map(Number);
+    return h * 60 + m;
+  };
+
+  // Próxima clase de una actividad a partir de ahora (hora local del navegador)
+  function nextClass(id: ActivityId, now: Date) {
+    const nowMin = now.getHours() * 60 + now.getMinutes();
+    for (let offset = 0; offset < 8; offset++) {
+      const dow = (now.getDay() + offset) % 7;
+      const col = dow - 1; // 0 = dilluns … 4 = divendres
+      if (col < 0 || col > 4) continue;
+      const slot = timetable.find((s) => s.days[col] === id && (offset > 0 || toMin(s.start) > nowMin));
+      if (slot) return { offset, dow, start: slot.start, at: offset * 1440 + toMin(slot.start) - nowMin };
+    }
+    return null;
+  }
+  const dayWord = (offset: number, dow: number) =>
+    offset === 0 ? tr["day.today"] : offset === 1 ? tr["day.tomorrow"] : dayNames[lang][dow];
+
+  const section = document.getElementById("activitats");
+  const rail = section?.querySelector<HTMLElement>("[data-rail]");
+  if (section && rail) {
+    const cards = [...rail.querySelectorAll<HTMLElement>(".card")];
+    const now = new Date();
+
+    // Próxima clase en cada tarjeta
+    cards.forEach((card) => {
+      const id = card.dataset.id as ActivityId;
+      if (id === "personal") return;
+      const n = nextClass(id, now);
+      if (!n) return;
+      const day = dayWord(n.offset, n.dow);
+      card.querySelector("[data-next-day]")!.textContent = day;
+      card.querySelector("[data-next-time]")!.textContent = n.start;
+      card.querySelector("[data-next-label]")!.textContent = `${day} · ${n.start}`;
+      card.querySelector("[data-next-when]")!.textContent = `${tr["act.next"]} · ${day}`;
+      card.querySelector("[data-next-big]")!.textContent = n.start;
+    });
+
+    // ---------- Carrusel en bucle ----------
+    const track = rail.querySelector<HTMLElement>("[data-track]")!;
+    const n = cards.length / 3; // actividades (las tarjetas van tres veces)
+    const GAP = 12;
+    // Al entrar se abre Entrenament personal, la tarjeta en oro (orden del dueño, 2026-11-27)
+    const start = Math.max(0, cards.slice(n, 2 * n).findIndex((c) => c.dataset.id === "personal"));
+    let k = n + start; // índice de la activa en la fila
+    let stripW = 160;
+
+    // Desplaza la fila para que la activa quede en el centro (dos tiras a cada lado)
+    const place = () => track.style.setProperty("--shift", `${-(k - 2) * (stripW + GAP)}px`);
+    // Medidas: la abierta ocupa el 52 % de la ventana y las 4 tiras se reparten el resto
+    const measure = () => {
+      const v = rail.clientWidth;
+      const openW = Math.round(v * 0.52);
+      stripW = (v - openW - 4 * GAP) / 4;
+      rail.style.setProperty("--open-w", `${openW}px`);
+      rail.style.setProperty("--strip-w", `${stripW}px`);
+      rail.style.setProperty("--gap", `${GAP}px`);
+      place();
+    };
+    const setActive = () => {
+      cards.forEach((c, j) => {
+        c.toggleAttribute("data-active", j === k);
+        c.querySelector(".mini")?.setAttribute("aria-expanded", String(j === k));
+      });
+      place();
+    };
+
+    // Al salir de la copia del medio, salto sin animación a la misma tarjeta del medio
+    let settle = 0;
+    const normalize = () => {
+      if (k >= n && k < 2 * n) return;
+      k = k < n ? k + n : k - n;
+      track.setAttribute("data-jump", "");
+      setActive();
+      void track.offsetWidth; // aplica el salto antes de devolver las transiciones
+      track.removeAttribute("data-jump");
+    };
+    const go = (next: number) => {
+      if (next === k) return;
+      k = next;
+      setActive();
+      clearTimeout(settle);
+      settle = window.setTimeout(normalize, 520);
+    };
+
+    setActive();
+    measure();
+    new ResizeObserver(measure).observe(rail);
+
+    // Se abre al pasar el ratón, al instante (orden del dueño, 2026-11-27). Al abrirse una tira, la
+    // fila se desliza y las tarjetas pasan por debajo del cursor: mientras se mueve (BUSY ms) el ratón
+    // no cambia la activa, o encadenaría cambios en cualquier dirección. Después, si se sigue
+    // moviendo hacia un lado, la fila sigue avanzando hacia ese lado.
+    const BUSY = 380;
+    let busyUntil = 0;
+    let lastX = -1e9;
+    cards.forEach((card, j) => {
+      const mini = card.querySelector<HTMLElement>(".mini");
+      mini?.addEventListener("click", () => go(j));
+      mini?.addEventListener("focus", () => go(j));
+      card.addEventListener("pointermove", (e) => {
+        if (e.pointerType !== "mouse" || j === k) return;
+        const t = performance.now();
+        // Un temblor del ratón con el cursor quieto tampoco cuenta
+        if (t < busyUntil || Math.abs(e.clientX - lastX) < 8) return;
+        lastX = e.clientX;
+        busyUntil = t + BUSY;
+        go(j);
+      });
+    });
+    // Teclado: flechas izquierda/derecha
+    rail.addEventListener("keydown", (e) => {
+      if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+      if (!matchMedia("(min-width: 64rem)").matches) return;
+      e.preventDefault();
+      normalize();
+      go(k + (e.key === "ArrowLeft" ? -1 : 1));
+      cards[k].querySelector<HTMLElement>(".mini")?.focus({ preventScroll: true });
+    });
+
+    // Entrada escalonada al llegar a la sección (escritorio, sin «reducir movimiento»)
+    if (matchMedia("(min-width: 64rem)").matches && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      rail.setAttribute("data-pending", "");
+      new IntersectionObserver(
+        ([e], io) => {
+          if (!e.isIntersecting) return;
+          io.disconnect();
+          // Escalonado de izquierda a derecha entre las 5 que se ven
+          cards.forEach((c, j) => c.style.setProperty("--vi", String(Math.max(0, j - (k - 2)))));
+          rail.setAttribute("data-entering", "");
+          rail.removeAttribute("data-pending");
+          // Al terminar, sin retrasos: que abrir una tarjeta responda al momento
+          setTimeout(() => rail.removeAttribute("data-entering"), 60 * cards.length + 900);
+        },
+        { threshold: 0.2 },
+      ).observe(rail);
+    }
+  }
+
+</script>

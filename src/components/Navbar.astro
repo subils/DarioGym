@@ -6,29 +6,59 @@
 // En escritorio se alinea con el titular del hero: misma x (7,17 % del panel) y la altura de la
 // referencia, medidas en «nu» = 1 % del ancho del panel (100vw − 2 × 12 px de marco).
 import Icon from "./Icon.astro";
+import Flag from "./Flag.astro";
 import { nav, cta } from "../lib/site";
+import { langNames, langs, localePath, switchPath, toLang, useT } from "../i18n/ui";
+const lang = toLang(Astro.currentLocale);
+const t = useT(lang);
 const path = Astro.url.pathname;
-const isActive = (href: string) => (href === "/" ? path === "/" : path.startsWith(href));
+const home = localePath(lang, "/");
+const isActive = (href: string) => {
+  const h = localePath(lang, href);
+  return href === "/" ? path === home || path === home.replace(/\/$/, "") : path.startsWith(h);
+};
 ---
 
 <header id="navbar" data-over-hero class="group/nav fixed z-50 navbar-pos">
-  <nav aria-label="Principal" class="nav-pill">
+  <nav aria-label={t("nav.label")} class="nav-pill">
     <!-- Escritorio -->
     <ul class="hidden h-full items-center lg:flex">
       {
         nav.map((item) => (
           <li class="h-full">
-            <a href={item.href} aria-current={isActive(item.href) ? "page" : undefined} class="nav-link">
-              {item.label}
+            <a href={localePath(lang, item.href)} aria-current={isActive(item.href) ? "page" : undefined} class="nav-link">
+              {item.label[lang]}
             </a>
           </li>
         ))
       }
+      {/* Idioma: la misma página en catalán, castellano o inglés */}
+      <li class="lang-sep" aria-hidden="true"></li>
+      <li class="h-full">
+        <ul class="flex h-full items-center" aria-label={t("nav.lang")}>
+          {
+            langs.map((l) => (
+              <li class="h-full">
+                <a
+                  href={switchPath(path, l)}
+                  hreflang={l}
+                  lang={l}
+                  aria-label={langNames[l]}
+                  aria-current={l === lang ? "true" : undefined}
+                  class="lang-link"
+                >
+                  <Flag lang={l} class="flag" />
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </li>
     </ul>
 
     <!-- Móvil: el activo y el botón de menú -->
     <div class="flex h-full w-full items-center justify-between lg:hidden">
-      <a href="/" aria-current={path === "/" ? "page" : undefined} class="nav-link">Inici</a>
+      <a href={home} aria-current={isActive("/") ? "page" : undefined} class="nav-link">{nav[0].label[lang]}</a>
       <button
         type="button"
         id="menu-toggle"
@@ -36,7 +66,7 @@ const isActive = (href: string) => (href === "/" ? path === "/" : path.startsWit
         aria-controls="menu-panel"
         class="nav-link gap-2"
       >
-        <span>Menú</span>
+        <span>{t("nav.menu")}</span>
         <Icon name="menu" class="size-4 transition-transform duration-300 group-data-[open]/nav:rotate-90" />
       </button>
     </div>
@@ -53,18 +83,34 @@ const isActive = (href: string) => (href === "/" ? path === "/" : path.startsWit
       >
         {
           nav.slice(1).map((item) => (
-            <a href={item.href} class="rounded-full px-4 py-3 text-[15px] font-medium active:bg-black/5">
-              {item.label}
+            <a href={localePath(lang, item.href)} class="rounded-full px-4 py-3 text-[15px] font-medium active:bg-black/5">
+              {item.label[lang]}
             </a>
           ))
         }
         <a
-          href={cta.href}
+          href={localePath(lang, cta.href)}
           class="mt-1 flex h-12 items-center justify-center gap-2 rounded-full bg-graphite text-[15px] font-medium text-white"
         >
-          {cta.label}
+          {t("cta.join")}
           <Icon name="arrow-right" class="size-4" />
         </a>
+        <div class="mt-1 flex gap-1 p-1" aria-label={t("nav.lang")} role="group">
+          {
+            langs.map((l) => (
+              <a
+                href={switchPath(path, l)}
+                hreflang={l}
+                lang={l}
+                aria-current={l === lang ? "true" : undefined}
+                class="flex h-10 flex-1 items-center justify-center gap-2 rounded-full text-[14px] font-medium text-black/55 aria-[current=true]:bg-black/[0.06] aria-[current=true]:text-black"
+              >
+                <Flag lang={l} class="size-[18px] shrink-0 rounded-full" />
+                {langNames[l]}
+              </a>
+            ))
+          }
+        </div>
       </div>
     </div>
   </div>
@@ -117,6 +163,48 @@ const isActive = (href: string) => (href === "/" ? path === "/" : path.startsWit
     }
   }
 
+  /* Selector de idioma: separado de los enlaces por una línea fina; el actual, más marcado */
+  .lang-sep {
+    width: 1px;
+    height: 40%;
+    margin-inline: 6px;
+    background: currentColor;
+    opacity: 0.18;
+  }
+  .lang-link {
+    display: inline-flex;
+    height: 100%;
+    align-items: center;
+    padding-inline: 5px;
+    opacity: 0.5;
+    transition: opacity 0.2s var(--ease-out-expo);
+  }
+  .lang-link[aria-current="true"] {
+    opacity: 1;
+  }
+  .flag {
+    width: 20px;
+    height: 20px;
+    border-radius: 9999px;
+    /* Aro fino para que el amarillo y el blanco no se pierdan sobre la píldora blanca */
+    box-shadow: 0 0 0 1px rgb(0 0 0 / 0.12);
+  }
+  .lang-link[aria-current="true"] .flag {
+    box-shadow:
+      0 0 0 2px #fff,
+      0 0 0 3.5px currentColor;
+  }
+  #navbar:not([data-over-hero]) .lang-link[aria-current="true"] .flag {
+    box-shadow:
+      0 0 0 2px rgb(24 24 24),
+      0 0 0 3.5px #fff;
+  }
+  @media (hover: hover) {
+    .lang-link:hover {
+      opacity: 1;
+    }
+  }
+
   /* Fuera del hero: sobre negro */
   #navbar:not([data-over-hero]) .nav-pill {
     background: rgb(24 24 24 / 0.78);
@@ -151,6 +239,13 @@ const isActive = (href: string) => (href === "/" ? path === "/" : path.startsWit
     .nav-link {
       padding-inline: max(14px, 1.2 * var(--nu));
       font-size: max(14px, 1.02 * var(--nu));
+    }
+    .lang-link {
+      padding-inline: max(5px, 0.36 * var(--nu));
+    }
+    .flag {
+      width: max(20px, 1.4 * var(--nu));
+      height: max(20px, 1.4 * var(--nu));
     }
   }
 </style>

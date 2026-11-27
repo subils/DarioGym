@@ -1,8 +1,23 @@
 # Dario Gym — web nueva (Astro)
 
 Web pública de Dario Gym (gimnasio en Sitges), que sustituirá a la de WordPress en
-https://dariogym.es. El contenido visible está en **catalán** (la web actual también ofrece ES y EN:
-pendiente de decidir el i18n). Los comentarios del código, en español.
+https://dariogym.es. **En tres idiomas (orden del dueño, 2026-11-27): catalán en `/`, castellano en
+`/es/` e inglés en `/en/`** (i18n de Astro, `prefixDefaultLocale: false`). Los comentarios del código, en
+español.
+
+## Idiomas (`src/i18n/ui.ts`)
+
+- Todos los textos de la interfaz están en `ui` (claves `hero.*`, `cta.*`, `act.*`…); los datos con texto
+  (`nav`, `site.hours`, actividades) llevan `{ ca, es, en }`. Cada componente saca el idioma con
+  `toLang(Astro.currentLocale)`; el script del navegador, del `<html lang>`.
+- Rutas: `localePath(lang, "/contact/")` → `/contact/`, `/es/contact/`, `/en/contact/`. Las páginas
+  son `src/pages/index.astro`, `es/index.astro` y `en/index.astro`, que montan `HomePage.astro`.
+  `Base.astro` pone `<html lang>`, `hreflang` y `og:locale`.
+- **Selector con banderas** (orden del dueño, 2026-11-27; antes «CA ES EN»): senyera, España y Reino Unido
+  en SVG (`Flag.astro`: Windows no dibuja las banderas emoji). En escritorio, al final de la píldora del
+  navbar; la del idioma actual, con un aro. En móvil, al final del menú, con el nombre del idioma.
+- Castellano: textos de la web actual cuando los hay. «Desperta el potencial» → «Despierta el potencial»
+  / «Unlock your potential»: traducciones nuestras, pendientes de que el dueño las apruebe.
 
 ## Stack
 
@@ -11,9 +26,10 @@ pendiente de decidir el i18n). Los comentarios del código, en español.
 - **Tailwind 4** vía `@tailwindcss/vite`. Tokens en `@theme` de `src/styles/global.css`.
 - **pnpm 11.22** (`packageManager`). `sharp` y `esbuild` permitidos en `pnpm-workspace.yaml`
   (`allowBuilds`): sin `sharp`, `astro:assets` no optimiza las fotos y el build falla.
-- Tipografías autoalojadas por npm: **Inter** variable (texto) y **Anton** (`--font-display`, la
-  segunda tipografía: titulares deportivos, condensados y gruesos, estilo Futura Condensed de Nike;
-  un solo peso, ya muy grueso). Sin islas: solo `<script>` pequeños en los componentes.
+- Tipografías autoalojadas por npm: **Onest** variable (Google Fonts; `--font-sans`, todo el texto
+  **menos los titulares**: orden del dueño, 2026-11-27; antes Inter, y Archivo en la descripción de
+  Coneix-nos) y **Anton** (`--font-display`, los titulares: deportivos, condensados y gruesos, estilo
+  Futura Condensed de Nike; un solo peso, ya muy grueso). Sin islas: solo `<script>` pequeños.
 
 ## Repositorio y despliegue
 
@@ -97,6 +113,53 @@ pnpm dev | pnpm build | pnpm preview | pnpm check
   `transform` fijado al terminar. Solo con ratón; con «reducir movimiento», nada. `wk` no ejecuta
   `requestAnimationFrame` (página oculta): se comprueba poniendo las variables a mano.
 - La navbar de escritorio se alinea con el titular: `left = 12px + 7,17 %` del panel (`--nu`).
+
+## Coneix-nos (`src/components/About.astro`, entre el hero y las actividades)
+
+- Pedido por el dueño (2026-11-27): el «Conócenos» de la web actual con la estética de la nueva. Dos
+  columnas: titular en Anton («El teu nou espai / per entrenar.», la segunda línea en oro) a la izquierda y,
+  a la derecha, **una descripción corta del gimnasio, sin título** (orden del dueño, 2026-11-27). **Se
+  quitaron** el rótulo «Coneix-nos», la entradilla destacada y la fila de datos (6–23 h, actividades, sauna).
+- **Descripción discreta** (órdenes del dueño, 2026-11-27): una frase de ~115 caracteres, en Onest como el
+  resto, de 17 a 22 px, gris (blanco al 66 %), centrada en el alto del titular. Antes fue un texto largo en
+  Inter («cutre») y luego una frase grande en Archivo del mismo alto que el titular («més discret»).
+- La columna del titular es algo más ancha (1,15fr) para que «TU NUEVO ESPACIO» no salte de línea.
+- **Texto reescrito** (en `ui.ts`, `about.text`): se quitaron «hemos sido reconocidos por nuestra
+  excelencia» y «cientos de clientes», porque no hay con qué respaldarlos. Si el dueño los quiere, que los
+  confirme.
+- Esta sección lleva la separación con el hero (13vw arriba); las actividades van después, con 8vw.
+
+## Activitats (`src/components/Activitats.astro`, debajo de Coneix-nos)
+
+- **Composición de una referencia del dueño (2026-11-27, «Train by heart»):** una fila de tarjetas
+  altas. **Sin cabecera (orden del dueño, 2026-11-27):** se quitaron la píldora «Avui, …», el titular
+  «Entrena en grup, surt més fort», el texto y el botón «Reserva la primera classe»; queda un `h2`
+  solo para lectores de pantalla. **Con márgenes a los lados en escritorio** (orden del dueño,
+  2026-11-27: de borde a borde se veía saturado), alineados con el titular del hero (7,17 %), y **separada del hero**: 13vw arriba (entre 140 y
+  220 px; 104 px en móvil). La activa se abre en grande (foto en
+  color, nombre, descripción, «Pròxima classe» y «Reserva aquesta classe») y las demás son tiras en
+  blanco y negro con el nombre en vertical. **En negro y oro del logo**: lo claro es solo del hero.
+  Entrenament personal va igual que las demás (antes era una tira en oro; el dueño la quitó, 2026-11-27).
+- **Datos en `src/lib/activitats.ts`:** las 8 actividades y sus textos salen de
+  dariogym.es/activitats-dirigides/ (allí en castellano, aquí traducidos) y el **horario de clases**
+  de la imagen de esa página (lunes a viernes). La «pròxima classe» se calcula en el navegador;
+  **al entrar se abre en el centro Entrenament personal** (orden del dueño,
+  2026-11-27; antes se abría la clase más próxima). Se quitó «45 minutos» del texto de HIIT: el horario dice 60.
+- **Fotos (`src/assets/activitats`):** **fotos reales de Pexels** (licencia libre: uso comercial sin
+  atribución obligatoria), a 2400 px, elegidas para que se vea el ejercicio de cada actividad. Ids de Pexels
+  (`pexels.com/photo/<id>`): GAP 4662331 (sentadillas en grupo), HIIT 7187951 (cuerdas), Tono 29259727
+  (sentadilla con barra), Core 4047105 (plancha), Tabata 7676548 (cajón), Estiraments 6926037 (clase de
+  estiramientos), Abdominals 3930989 (crunch), Entrenament personal 416754 (entrenador con clienta).
+  **El dueño descartó (2026-11-27) las anteriores**: las de la web actual (varias hechas con IA: «se nota
+  mucho que es IA») y las de Unsplash. No usar imágenes generadas con IA. Siguen siendo de stock, no del
+  gimnasio: lo ideal son fotos reales de las clases. Pexels se busca con curl (`/search/<q>/`, con `-L`;
+  el `fetch` de Node recibe otra página). Cada foto tiene su punto de enfoque (`focus` en el componente).
+- En móvil: carrusel horizontal con todas las tarjetas abiertas.
+- **Escritorio: 5 a la vista (orden del dueño, 2026-11-27; con las 8 seguidas se veía saturado):** la
+  abierta en el centro (52 % del ancho) y dos tiras a cada lado. Se abre **al pasar el ratón, al instante y sin
+  flechas**; la fila se desliza para centrarla y da la vuelta (bucle: las 8 van tres veces y la activa se queda en
+  la copia del medio). Mientras se desliza (380 ms) el ratón no cambia la activa: si no, las tarjetas que pasan
+  bajo el cursor encadenan cambios. Probado con Edge por CDP.
 
 ## Fotos (`src/assets/hero`)
 

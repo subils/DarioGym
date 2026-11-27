@@ -22,19 +22,21 @@ export const site = {
     href: "https://deporweb.deporweb.net/altaonline/nueva.aspx?header=true&footer=true&nav=true&lang=es-ES&ref=2299&type=REFSSU8gR1lNfDM3Mg==",
   },
   hours: [
-    { days: "Dl–Ds", time: "6:00–23:00" },
-    { days: "Dg i festius", time: "8:00–20:00" },
+    { days: { ca: "Dl–Ds", es: "Lun–Sáb", en: "Mon–Sat" }, time: "6:00–23:00" },
+    { days: { ca: "Dg i festius", es: "Dom y festivos", en: "Sun & holidays" }, time: "8:00–20:00" },
   ],
 };
 
-// Mismas rutas que la web de WordPress, para no perder posicionamiento.
+// Mismas rutas que la web de WordPress, para no perder posicionamiento. En castellano e inglés llevan
+// delante /es/ o /en/ (localePath de src/i18n/ui.ts).
 export const nav = [
-  { label: "Inici", href: "/" },
-  { label: "Tarifes", href: "/les-nostres-tarifes/" },
-  { label: "Qui som", href: "/sobre-som/" },
-  { label: "Què oferim", href: "/que-oferim/" },
-//   { label: "Activitats", href: "/activitats-dirigides/" },
-  { label: "Contacte", href: "/contact/" },
+  { label: { ca: "Inici", es: "Inicio", en: "Home" }, href: "/" },
+  { label: { ca: "Tarifes", es: "Tarifas", en: "Pricing" }, href: "/les-nostres-tarifes/" },
+  { label: { ca: "Qui som", es: "Quiénes somos", en: "About us" }, href: "/sobre-som/" },
+  { label: { ca: "Què oferim", es: "Qué ofrecemos", en: "What we offer" }, href: "/que-oferim/" },
+  //   { label: …, href: "/activitats-dirigides/" },
+  { label: { ca: "Contacte", es: "Contacto", en: "Contact" }, href: "/contact/" },
 ];
 
-export const cta = { label: "Inscriu-te ara", href: "/uneix-te-ara/" };
+// El texto del botón está en src/i18n/ui.ts («cta.join»)
+export const cta = { href: "/uneix-te-ara/" };

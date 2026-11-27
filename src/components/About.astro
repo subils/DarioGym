@@ -1,0 +1,67 @@
+---
+// Coneix-nos: entre el hero y las actividades. Dos columnas: el titular en Anton a la izquierda
+// («El teu nou espai / per entrenar.», la segunda línea en oro) y a la derecha una descripción corta
+// del gimnasio, discreta y con la letra de la web (órdenes del dueño, 2026-11-27:
+// sin rótulo «Coneix-nos», sin fila de datos y sin subtítulo en el texto).
+import { toLang, useT } from "../i18n/ui";
+
+const lang = toLang(Astro.currentLocale);
+const t = useT(lang);
+---
+
+<section id="coneix-nos" class="about" aria-labelledby="about-title">
+  <h2 id="about-title" class="title">
+    {t("about.title1")}<br /><span class="gold">{t("about.title2")}</span>
+  </h2>
+  <p class="text">{t("about.text")}</p>
+</section>
+
+<style>
+  /* ---------- Móvil ---------- */
+  .about {
+    padding: 104px 20px 0;
+  }
+  .title {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: clamp(44px, 12vw, 64px);
+    /* Con 1 la tilde de las mayúsculas toca la línea de arriba */
+    line-height: 1.12;
+    letter-spacing: 0.005em;
+    text-transform: uppercase;
+  }
+  .gold {
+    color: var(--color-brand);
+  }
+  .text {
+    margin-top: 24px;
+    max-width: 36rem;
+    /* Discreta (orden del dueño, 2026-11-27): la letra de la web (Onest), tamaño de lectura, gris */
+    font-size: 17px;
+    line-height: 1.6;
+    color: rgb(255 255 255 / 0.66);
+    text-wrap: pretty;
+  }
+
+  /* ---------- Escritorio: dos columnas ---------- */
+  @media (min-width: 64rem) {
+    .about {
+      /* Mismos márgenes que las actividades (alineados con el titular del hero) y separada del hero */
+      padding: clamp(140px, 13vw, 220px) calc(12px + (100vw - 24px) * 0.0717) 0;
+      display: grid;
+      /* Un poco más de ancho para el titular: «TU NUEVO ESPACIO» no cabe en la mitad a 1100 px */
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+      gap: 56px;
+      align-items: center;
+    }
+    .title {
+      font-size: clamp(52px, 5.4vw, 104px);
+    }
+    /* Más pequeña que el titular y centrada en su alto */
+    .text {
+      margin-top: 0;
+      max-width: 30em;
+      font-size: clamp(17px, 1.3vw, 22px);
+    }
+  }
+</style>

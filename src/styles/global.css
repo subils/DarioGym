@@ -1,5 +1,5 @@
 @import "tailwindcss";
-@import "@fontsource-variable/inter";
+@import "@fontsource-variable/onest";
 @import "@fontsource/anton";
 
 
@@ -11,8 +11,9 @@
   --color-graphite: #111;
   --color-brand: #ffc300;
 
-  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
-  /* Segunda tipografía: titulares deportivos, condensados y gruesos (estilo Futura Condensed de Nike) */
+  /* Texto de toda la web: Onest (Google Fonts), orden del dueño, 2026-11-27; antes Inter */
+  --font-sans: "Onest Variable", ui-sans-serif, system-ui, sans-serif;
+  /* Titulares: deportivos, condensados y gruesos (estilo Futura Condensed de Nike) */
   --font-display: "Anton", "Impact", "Arial Narrow", sans-serif;
 
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
@@ -25,7 +26,6 @@
   }
   body {
     @apply bg-ink font-sans text-white antialiased;
-    font-feature-settings: "ss01", "cv11";
   }
   :focus-visible {
     outline: 2px solid var(--color-brand);

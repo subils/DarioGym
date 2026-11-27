@@ -1,0 +1,19 @@
+---
+// La portada, igual en los tres idiomas: cada componente saca el idioma de Astro.currentLocale.
+import Base from "../layouts/Base.astro";
+import Navbar from "./Navbar.astro";
+import Hero from "./Hero.astro";
+import About from "./About.astro";
+import Activitats from "./Activitats.astro";
+---
+
+<Base>
+  <Navbar />
+  <main id="contingut">
+    <Hero />
+    <About />
+    <Activitats />
+    <!-- Aquí irán las demás secciones (fondo negro) -->
+    <section class="min-h-[40svh]" aria-hidden="true"></section>
+  </main>
+</Base>
