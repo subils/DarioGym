@@ -1,0 +1,52 @@
+@import "tailwindcss";
+@import "@fontsource-variable/inter";
+@import "@fontsource/anton";
+
+
+/* El hero es un panel claro dentro de un marco negro; el resto de la web, negro (como Mathey,
+   con los colores al revés). */
+@theme {
+  --color-ink: #000;
+  --color-hero: #dadada;
+  --color-graphite: #111;
+  --color-brand: #ffc300;
+
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  /* Segunda tipografía: titulares deportivos, condensados y gruesos (estilo Futura Condensed de Nike) */
+  --font-display: "Anton", "Impact", "Arial Narrow", sans-serif;
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@layer base {
+  html {
+    background: var(--color-ink);
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    @apply bg-ink font-sans text-white antialiased;
+    font-feature-settings: "ss01", "cv11";
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-brand);
+    outline-offset: 3px;
+  }
+}
+
+/* Entrada de la primera carga (la de Mathey: subida + desenfoque). */
+@keyframes reveal-in {
+  from { opacity: 0; transform: translateY(24px); filter: blur(3px); }
+  to { opacity: 1; transform: none; filter: none; }
+}
+.reveal-in {
+  animation: reveal-in 700ms var(--ease-out-expo) both;
+  animation-delay: calc(var(--i, 0) * 80ms);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

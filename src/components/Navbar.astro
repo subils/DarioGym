@@ -1,0 +1,185 @@
+---
+// Navbar de la referencia: píldora blanca con el enlace activo en negro. Sobre el hero claro va en
+// blanco; al salir del hero (el resto de la web es negro) pasa a vidrio oscuro con el activo en
+// blanco. El cambio, como en Mathey: IntersectionObserver sobre #hero con 80 px de margen.
+//
+// En escritorio se alinea con el titular del hero: misma x (7,17 % del panel) y la altura de la
+// referencia, medidas en «nu» = 1 % del ancho del panel (100vw − 2 × 12 px de marco).
+import Icon from "./Icon.astro";
+import { nav, cta } from "../lib/site";
+const path = Astro.url.pathname;
+const isActive = (href: string) => (href === "/" ? path === "/" : path.startsWith(href));
+---
+
+<header id="navbar" data-over-hero class="group/nav fixed z-50 navbar-pos">
+  <nav aria-label="Principal" class="nav-pill">
+    <!-- Escritorio -->
+    <ul class="hidden h-full items-center lg:flex">
+      {
+        nav.map((item) => (
+          <li class="h-full">
+            <a href={item.href} aria-current={isActive(item.href) ? "page" : undefined} class="nav-link">
+              {item.label}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+
+    <!-- Móvil: el activo y el botón de menú -->
+    <div class="flex h-full w-full items-center justify-between lg:hidden">
+      <a href="/" aria-current={path === "/" ? "page" : undefined} class="nav-link">Inici</a>
+      <button
+        type="button"
+        id="menu-toggle"
+        aria-expanded="false"
+        aria-controls="menu-panel"
+        class="nav-link gap-2"
+      >
+        <span>Menú</span>
+        <Icon name="menu" class="size-4 transition-transform duration-300 group-data-[open]/nav:rotate-90" />
+      </button>
+    </div>
+  </nav>
+
+  <!-- Menú móvil: siempre montado para que también se anime al cerrar (como Mathey) -->
+  <div
+    id="menu-panel"
+    class="grid grid-rows-[0fr] overflow-hidden transition-[grid-template-rows] duration-300 ease-out-expo group-data-[open]/nav:grid-rows-[1fr] lg:hidden"
+  >
+    <div class="min-h-0 overflow-hidden">
+      <div
+        class="mt-2 flex origin-top -translate-y-1 scale-[0.97] flex-col gap-1 rounded-[24px] bg-white p-2 text-graphite opacity-0 shadow-[0_8px_32px_rgb(0_0_0/0.12)] transition-all duration-300 ease-out-expo group-data-[open]/nav:translate-y-0 group-data-[open]/nav:scale-100 group-data-[open]/nav:opacity-100"
+      >
+        {
+          nav.slice(1).map((item) => (
+            <a href={item.href} class="rounded-full px-4 py-3 text-[15px] font-medium active:bg-black/5">
+              {item.label}
+            </a>
+          ))
+        }
+        <a
+          href={cta.href}
+          class="mt-1 flex h-12 items-center justify-center gap-2 rounded-full bg-graphite text-[15px] font-medium text-white"
+        >
+          {cta.label}
+          <Icon name="arrow-right" class="size-4" />
+        </a>
+      </div>
+    </div>
+  </div>
+</header>
+
+<style>
+  .navbar-pos {
+    top: 16px;
+    left: 16px;
+    right: 16px;
+    --nu: calc((100vw - 24px) / 100);
+  }
+  .nav-pill {
+    display: flex;
+    align-items: center;
+    height: 52px;
+    padding: 6px;
+    border-radius: 9999px;
+    border: 1px solid transparent;
+    background: #fff;
+    color: #1a1a1a;
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.04), 0 8px 24px rgb(0 0 0 / 0.06);
+    transition:
+      background-color 0.3s var(--ease-out-expo),
+      border-color 0.3s var(--ease-out-expo),
+      color 0.3s var(--ease-out-expo),
+      box-shadow 0.3s var(--ease-out-expo);
+  }
+  .nav-link {
+    display: inline-flex;
+    height: 100%;
+    align-items: center;
+    border-radius: 9999px;
+    padding-inline: 16px;
+    font-size: 15px;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+    transition:
+      background-color 0.3s var(--ease-out-expo),
+      color 0.3s var(--ease-out-expo);
+  }
+  .nav-link[aria-current="page"] {
+    background: #111;
+    color: #fff;
+  }
+  @media (hover: hover) {
+    .nav-link:not([aria-current="page"]):hover {
+      background: rgb(0 0 0 / 0.05);
+    }
+  }
+
+  /* Fuera del hero: sobre negro */
+  #navbar:not([data-over-hero]) .nav-pill {
+    background: rgb(24 24 24 / 0.78);
+    border-color: rgb(255 255 255 / 0.1);
+    color: rgb(255 255 255 / 0.75);
+    box-shadow: 0 8px 32px rgb(0 0 0 / 0.4);
+    -webkit-backdrop-filter: blur(16px) saturate(160%);
+    backdrop-filter: blur(16px) saturate(160%);
+  }
+  #navbar:not([data-over-hero]) .nav-link[aria-current="page"] {
+    background: #fff;
+    color: #111;
+  }
+  @media (hover: hover) {
+    #navbar:not([data-over-hero]) .nav-link:not([aria-current="page"]):hover {
+      background: rgb(255 255 255 / 0.08);
+      color: #fff;
+    }
+  }
+
+  /* Escritorio: medidas de la referencia (1954 px de panel) en % del ancho del panel */
+  @media (min-width: 64rem) {
+    .navbar-pos {
+      top: calc(12px + 2.56 * var(--nu));
+      left: calc(12px + 7.17 * var(--nu));
+      right: auto;
+    }
+    .nav-pill {
+      height: max(46px, 3.48 * var(--nu));
+      padding: max(5px, 0.36 * var(--nu));
+    }
+    .nav-link {
+      padding-inline: max(14px, 1.2 * var(--nu));
+      font-size: max(14px, 1.02 * var(--nu));
+    }
+  }
+</style>
+
+<script>
+  const header = document.getElementById("navbar")!;
+  const toggle = document.getElementById("menu-toggle")!;
+  const hero = document.getElementById("hero");
+
+  if (hero) {
+    new IntersectionObserver(([e]) => header.toggleAttribute("data-over-hero", e.isIntersecting), {
+      rootMargin: "-80px 0px 0px 0px",
+    }).observe(hero);
+  } else {
+    header.removeAttribute("data-over-hero");
+  }
+
+  const setOpen = (open: boolean) => {
+    header.toggleAttribute("data-open", open);
+    toggle.setAttribute("aria-expanded", String(open));
+  };
+  toggle.addEventListener("click", () => setOpen(!header.hasAttribute("data-open")));
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && header.hasAttribute("data-open")) {
+      setOpen(false);
+      toggle.focus();
+    }
+  });
+  document.addEventListener("click", (e) => {
+    if (header.hasAttribute("data-open") && !header.contains(e.target as Node)) setOpen(false);
+  });
+</script>

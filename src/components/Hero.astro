@@ -1,0 +1,346 @@
+---
+// Hero calcado de la referencia (panel de 1954 × 1213 px). En escritorio cada pieza se coloca en
+// % del panel y se dimensiona en cqw (1 % del ancho del panel), así la composición mantiene las
+// proporciones a cualquier ancho. En móvil, las mismas piezas en columna.
+//
+// Marco de Mathey: el panel claro va dentro de la sección con 8–12 px de margen negro.
+import { Image } from "astro:assets";
+import { cta, site } from "../lib/site";
+import Icon from "./Icon.astro";
+// Modelo con el logo de Dario en la camiseta, CON su fondo de estudio (como la referencia): sin recorte
+// no hay bordes que delaten la foto. Los lados se funden con el panel con una máscara.
+import modelo from "../assets/hero/modelo-estudio.jpg";
+---
+
+<section id="hero" class="hero relative w-full p-2 md:p-3" aria-labelledby="hero-title">
+  <div class="panel relative isolate h-full overflow-hidden rounded-2xl bg-hero text-graphite">
+    <div class="intro">
+      <h1 id="hero-title" class="title reveal-in" style="--i:1">Desperta el<br />potencial</h1>
+      <!-- Botón de alta con el círculo en el oro del logo (el mismo patrón que la píldora de la derecha) -->
+      <a href={cta.href} class="cta reveal-in" style="--i:2">
+        {cta.label}
+        <span class="cta-dot"><Icon name="arrow-right" class="size-[50%]" stroke={2.25} /></span>
+      </a>
+    </div>
+
+    <!-- A la derecha: el horario y, debajo, llamar al gimnasio (sin cuotas: orden del dueño) -->
+    <div class="info reveal-in" style="--i:3">
+
+      <dl class="hours">
+        {
+          site.hours.map((h) => (
+            <div class="hours-row">
+              <dt>{h.days}</dt>
+              <dd>{h.time}</dd>
+            </div>
+          ))
+        }
+      </dl>
+
+      <a href={site.phoneHref} class="pill" aria-label={`Truca'ns al ${site.phone}`}>
+        Truca’ns
+        <span class="pill-check"><Icon name="phone" class="size-[46%]" stroke={2} /></span>
+      </a>
+    </div>
+
+    <div class="stage">
+      <div class="photo-layer depth">
+      <Image
+        src={modelo}
+        alt="Atleta d’esquena amb una samarreta de Dario Gym"
+        widths={[800, 1200, 1624]}
+        sizes="(min-width: 1024px) 66vw, 160vw"
+        loading="eager"
+        fetchpriority="high"
+        class="photo reveal-in"
+        style="--i:0"
+      />
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  /* ---------- Unidades ---------- */
+  .panel {
+    container-type: inline-size;
+  }
+
+  /* ---------- Móvil (columna) ---------- */
+  /* Compacto para que el modelo entre en la primera pantalla (a 390 × 844 la cabeza queda hacia
+     y ≈ 390): titular algo menor y horario + «Truca'ns» en una sola fila */
+  .panel {
+    padding: 88px 20px 0;
+  }
+  .title {
+    font-family: var(--font-display);
+    font-size: 16cqw;
+    line-height: 0.95;
+    font-weight: 400; /* Anton solo tiene un peso, ya muy grueso */
+    letter-spacing: 0.005em;
+    text-transform: uppercase;
+  }
+  .cta {
+    margin-top: 20px;
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    height: 52px;
+    padding-inline: 24px;
+    border-radius: 9999px;
+    background: #111;
+    color: #fff;
+    font-size: 16px;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    transition: transform 0.15s var(--ease-out-expo);
+  }
+  .cta:active {
+    transform: scale(0.96);
+  }
+  /* En móvil solo titular, «Inscriu-te ara» y la foto: ni horario ni «Truca'ns» (orden del dueño,
+     2026-11-27). El bloque vuelve en escritorio. */
+  .info {
+    display: none;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+  /* Horario: rejilla de dos columnas, días y horas alineados */
+  .hours {
+    margin-top: 0;
+    display: grid;
+    grid-template-columns: auto auto;
+    justify-content: start;
+    column-gap: 12px;
+    row-gap: 2px;
+  }
+  .hours-row {
+    display: contents;
+  }
+  .hours dt {
+    color: #6b6b6b;
+  }
+  .hours dd {
+    color: #1f1f1f;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+  }
+  .pill {
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    height: 44px;
+    padding: 0 6px 0 16px;
+    border-radius: 9999px;
+    background: rgb(255 255 255 / 0.55);
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.6);
+    font-size: 14px;
+    font-weight: 500;
+    color: #1f1f1f;
+    transition:
+      background-color 0.2s var(--ease-out-expo),
+      transform 0.15s var(--ease-out-expo);
+  }
+  .pill:active {
+    transform: scale(0.96);
+  }
+  .pill-check {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 9999px;
+    background: #111;
+    color: #fff;
+    transition: transform 0.2s var(--ease-out-expo);
+  }
+  @media (hover: hover) {
+    .pill:hover {
+      background: rgb(255 255 255 / 0.85);
+    }
+    .pill:hover .pill-check {
+      transform: translateX(2px);
+    }
+  }
+
+  /* La imagen lleva, alrededor de la foto original, lienzo en el que su fondo de estudio se funde
+     con el panel (scripts/hero-fondo.py): 300 px por lado y 260 arriba sobre 1024 × 1536. Así que
+     mide 1796/1536 = 1,1693 veces el alto de la foto original, que es la que se dimensiona. */
+  .photo {
+    --pad-top: 1.1693;
+  }
+  /* El texto va por encima del fundido de arriba de la foto */
+  .intro,
+  .info {
+    position: relative;
+    z-index: 2;
+  }
+  .stage {
+    position: relative;
+    margin-top: 12px;
+    /* La foto (la original, 2:3) va a todo el ancho, apoyada en el borde de abajo del panel */
+    padding-top: 150cqw;
+    margin-inline: -20px;
+  }
+  .photo {
+    position: absolute;
+    left: 50%;
+    bottom: 0;
+    /* El lienzo de arriba sube por detrás de la píldora: ahí ya es casi el gris del panel */
+    height: calc(150cqw * var(--pad-top));
+    width: auto;
+    max-width: none;
+    translate: -50% 0;
+  }
+
+
+  .photo-layer {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+  /* Parallax: --mx/--my (ratón, de −1 a 1) y --sy (scroll, px) los pone el script. El modelo se
+     mueve un poco respecto al texto, que se queda quieto. */
+  .depth {
+    will-change: transform;
+  }
+  .photo-layer {
+    transform: translate3d(calc(var(--mx, 0) * 8px), calc(var(--sy, 0px) * 0.12 + var(--my, 0) * 4px), 0);
+  }
+
+  /* ---------- Escritorio: la composición de la referencia ---------- */
+  @media (min-width: 64rem) {
+    .hero {
+      height: 100svh;
+      min-height: 640px;
+      /* En pantallas muy altas no se estira: la referencia es 16:10 */
+      max-height: calc(100vw / 1.35);
+    }
+    .panel {
+      container-type: size;
+      padding: 0;
+    }
+    .intro {
+      position: absolute;
+      left: 7.17%;
+      top: 22.4%;
+      z-index: 2;
+    }
+    .title {
+      /* Anton es condensada: más cuerpo que la referencia (4,56) en el mismo ancho, sin llegar al
+         hombro del modelo */
+      font-size: 5.8cqw;
+      line-height: 1;
+    }
+    .cta {
+      margin-top: 3.1cqw;
+      height: max(44px, 2.87cqw);
+      gap: max(10px, 0.95cqw);
+      padding-inline: max(18px, 1.33cqw);
+      font-size: max(14px, 1.02cqw);
+    }
+    .info {
+      position: absolute;
+      right: 7.57%;
+      top: 22.9%;
+      margin: 0;
+      z-index: 2;
+      display: block;
+      text-align: right;
+      font-size: max(13px, 1.13cqw);
+      line-height: 1.6;
+    }
+    .hours {
+      margin-top: 0;
+      justify-content: end;
+      column-gap: 0.8cqw;
+    }
+    .hours dt {
+      text-align: right;
+    }
+    .pill {
+      margin-top: 2.6cqw;
+      height: max(36px, 2.97cqw);
+      gap: max(10px, 1cqw);
+      padding: 0 max(5px, 0.45cqw) 0 max(14px, 1.23cqw);
+      font-size: max(12px, 0.87cqw);
+    }
+    .pill-check {
+      width: max(26px, 2.05cqw);
+      height: max(26px, 2.05cqw);
+    }
+    .stage {
+      display: contents;
+    }
+    .photo-layer {
+      z-index: 1;
+    }
+    .photo {
+      left: 49.9%;
+      /* La foto original a toda la altura (en 16:10 ocupa el 41 % del ancho, como la de la
+         referencia) y limitada por el ancho: en pantallas menos panorámicas que 16:10 crecería hacia
+         el titular. El lienzo de arriba queda fuera del panel o, si la foto no llega arriba, se
+         funde con él: sin vora. */
+      height: calc(min(100%, 62.1cqw) * var(--pad-top));
+    }
+  }
+
+  /* ---------- Botón de alta: círculo en el oro del logo ---------- */
+  .cta {
+    padding-right: 6px;
+  }
+  .cta-dot {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 9999px;
+    background: var(--color-brand);
+    color: #111;
+  }
+  @media (min-width: 64rem) {
+    .cta {
+      padding-right: max(5px, 0.4cqw);
+    }
+    .cta-dot {
+      width: max(32px, 2.2cqw);
+      height: max(32px, 2.2cqw);
+    }
+  }
+</style>
+
+<script>
+  // Profundidad: el modelo se mueve un poco con el ratón y el scroll; el texto, no.
+  // Solo con ratón (no táctil) para el movimiento del cursor; nada con «reducir movimiento».
+  const hero = document.getElementById("hero");
+  const panel = hero?.querySelector<HTMLElement>(".panel");
+  if (hero && panel && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    let tx = 0, ty = 0, cx = 0, cy = 0, raf = 0;
+    const frame = () => {
+      cx += (tx - cx) * 0.08;
+      cy += (ty - cy) * 0.08;
+      const sy = Math.min(Math.max(window.scrollY, 0), hero.offsetHeight);
+      panel.style.setProperty("--mx", cx.toFixed(4));
+      panel.style.setProperty("--my", cy.toFixed(4));
+      panel.style.setProperty("--sy", `${sy}px`);
+      raf = Math.abs(tx - cx) > 0.001 || Math.abs(ty - cy) > 0.001 ? requestAnimationFrame(frame) : 0;
+    };
+    const kick = () => {
+      if (!raf) raf = requestAnimationFrame(frame);
+    };
+    hero.addEventListener("pointermove", (e) => {
+      if (e.pointerType !== "mouse") return;
+      const r = hero.getBoundingClientRect();
+      tx = ((e.clientX - r.left) / r.width - 0.5) * 2;
+      ty = ((e.clientY - r.top) / r.height - 0.5) * 2;
+      kick();
+    });
+    hero.addEventListener("pointerleave", () => {
+      tx = ty = 0;
+      kick();
+    });
+    addEventListener("scroll", kick, { passive: true });
+    kick();
+  }
+</script>
