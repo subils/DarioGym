@@ -217,8 +217,9 @@ cifras salen del gimnasio o de la web actual. Las rutas son las mismas que en Wo
 `/que-oferim/`, `/activitats-dirigides/`, `/contact/`, `/uneix-te-ara/`) para no
 perder posicionamiento; aún no existen. Excepción: «Qui som» apunta a `/sobre-som/` (en WordPress era
 `/sobre-nosaltres/`): si se mantiene, poner una redirección 301 desde la ruta vieja.
-`/uneix-te-ara/` (el CTA principal) da 404 en la web actual: el alta real es
-`/form/formulario-de-registro/` (o DeporWeb). Decidir a dónde apunta antes de publicar.
+**«Inscríbete ahora» (`cta.href`) apunta al alta de DeporWeb**, el mismo enlace que el botón de la web
+oficial (orden del dueño, 2026-12-01; `/uneix-te-ara/` da 404 allí). «Llámanos» usa `site.phoneHref`
+(`tel:+34681029565`), el mismo número que la oficial.
 
 ## Probar con `wk`
 

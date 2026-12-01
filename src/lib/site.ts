@@ -38,5 +38,8 @@ export const nav = [
   { label: { ca: "Contacte", es: "Contacto", en: "Contact" }, href: "/contact/" },
 ];
 
-// El texto del botón está en src/i18n/ui.ts («cta.join»)
-export const cta = { href: "/uneix-te-ara/" };
+// «Inscríbete ahora»: el mismo enlace de alta en DeporWeb que usa la web oficial (dariogym.es, diciembre
+// de 2026; la oficial lo usa igual en los tres idiomas). El texto está en src/i18n/ui.ts («cta.join»).
+export const cta = {
+  href: "https://deporweb.deporweb.net/altaonline/nueva.aspx?header=true&footer=true&nav=false&lang=es-ES&type=REFSSU8gR1lNfDM3Mg==",
+};

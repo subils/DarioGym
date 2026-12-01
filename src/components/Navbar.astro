@@ -89,7 +89,7 @@ const isActive = (href: string) => {
           ))
         }
       </ul>
-      <a href={localePath(lang, cta.href)} class="side-cta">
+      <a href={cta.href} class="side-cta">
         {t("cta.join")}
         <span class="side-cta-dot"><Icon name="arrow-right" class="size-[52%]" stroke={2.25} /></span>
       </a>
@@ -113,7 +113,7 @@ const isActive = (href: string) => {
           ))
         }
         <a
-          href={localePath(lang, cta.href)}
+          href={cta.href}
           class="mt-1 flex h-12 items-center justify-center gap-2 rounded-full bg-graphite text-[15px] font-medium text-white"
         >
           {t("cta.join")}
