@@ -1,0 +1,141 @@
+---
+// Página «en construcción» (orden del dueño, 2026-12-01): la usan todas las páginas que aún no están
+// hechas (src/lib/pages.ts), para que los botones del menú, de las clases y del pie no den error.
+// Navbar y pie de página como en la portada; en medio, el nombre de la página y el aviso.
+import Base from "../layouts/Base.astro";
+import Navbar from "./Navbar.astro";
+import Footer from "./Footer.astro";
+import Icon from "./Icon.astro";
+import { site } from "../lib/site";
+import { localePath, toLang, useT, type Lang } from "../i18n/ui";
+
+interface Props {
+  title: Record<Lang, string>;
+}
+
+const lang = toLang(Astro.currentLocale);
+const t = useT(lang);
+const name = Astro.props.title[lang];
+---
+
+<Base title={`${name} — ${site.name}`}>
+  <Navbar />
+  <main id="contingut" class="pending">
+    <p class="badge"><span class="dot" aria-hidden="true"></span>{t("pending.badge")}</p>
+    <h1 class="title">{name}</h1>
+    <p class="text">{t("pending.text")}</p>
+    <p class="text">{t("pending.meanwhile")}</p>
+    <div class="actions">
+      <a href={localePath(lang, "/")} class="btn btn-light">
+        <Icon name="chevron-left" class="size-4" stroke={2.25} />
+        {t("pending.back")}
+      </a>
+      <a href={site.phoneHref} class="btn btn-ghost" aria-label={`${t("cta.callAria")} ${site.phone}`}>
+        <Icon name="phone" class="size-4" />
+        {t("cta.call")}
+      </a>
+    </div>
+  </main>
+  <Footer />
+</Base>
+
+<style>
+  /* ---------- Móvil ---------- */
+  .pending {
+    padding: 140px 20px 0;
+  }
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 14px 6px 12px;
+    border: 1px solid rgb(255 255 255 / 0.14);
+    border-radius: 9999px;
+    font-size: 13px;
+    font-weight: 500;
+    color: rgb(255 255 255 / 0.8);
+  }
+  .dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 9999px;
+    background: var(--color-brand);
+    box-shadow: 0 0 0 4px rgb(255 195 0 / 0.18);
+  }
+  .title {
+    margin-top: 24px;
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: clamp(48px, 13vw, 72px);
+    /* Con 1 la tilde de las mayúsculas toca la línea de arriba (como en Coneix-nos) */
+    line-height: 1.08;
+    letter-spacing: 0.005em;
+    text-transform: uppercase;
+    color: var(--color-brand);
+    text-wrap: balance;
+  }
+  .text {
+    margin-top: 16px;
+    max-width: 34rem;
+    font-size: 17px;
+    line-height: 1.6;
+    color: rgb(255 255 255 / 0.66);
+    text-wrap: pretty;
+  }
+  .text + .text {
+    margin-top: 4px;
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 32px;
+  }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 48px;
+    padding-inline: 20px;
+    border-radius: 9999px;
+    font-size: 15px;
+    font-weight: 500;
+    transition:
+      background-color 0.2s var(--ease-out-expo),
+      border-color 0.2s var(--ease-out-expo),
+      transform 0.15s var(--ease-out-expo);
+  }
+  .btn:active {
+    transform: scale(0.96);
+  }
+  .btn-light {
+    padding-left: 16px;
+    background: #fff;
+    color: #111;
+  }
+  .btn-ghost {
+    border: 1px solid rgb(255 255 255 / 0.2);
+    color: #fff;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .btn-light:hover {
+      background: var(--color-brand);
+    }
+    .btn-ghost:hover {
+      border-color: var(--color-brand);
+    }
+  }
+
+  /* ---------- Escritorio: los márgenes del resto de la web ---------- */
+  @media (min-width: 64rem) {
+    .pending {
+      padding: clamp(200px, 16vw, 280px) calc(12px + (100vw - 24px) * 0.0717) 0;
+    }
+    .title {
+      font-size: var(--about-title-fs);
+    }
+    .text {
+      font-size: clamp(17px, 1.3vw, 21px);
+    }
+  }
+</style>

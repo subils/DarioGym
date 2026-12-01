@@ -1,0 +1,9 @@
+---
+// Páginas aún sin hacer: aviso de «en construcción» (src/lib/pages.ts)
+import PendingPage from "../components/PendingPage.astro";
+import { pendingPaths } from "../lib/pages";
+
+export const getStaticPaths = pendingPaths;
+---
+
+<PendingPage title={Astro.props.title} />
