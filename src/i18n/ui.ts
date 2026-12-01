@@ -1,9 +1,11 @@
-// Idiomas de la web: catalán (por defecto, en «/»), castellano («/es/») e inglés («/en/»).
+// Idiomas de la web: castellano (por defecto, en «/»; orden del dueño, 2026-12-01, antes era el
+// catalán), catalán («/ca/») e inglés («/en/»). Si se cambia el idioma por defecto, cambiarlo también
+// en astro.config.mjs y mover la carpeta de src/pages.
 // Aquí van todos los textos de la interfaz; los datos del gimnasio siguen en src/lib.
 
 export const langs = ["ca", "es", "en"] as const;
 export type Lang = (typeof langs)[number];
-export const defaultLang: Lang = "ca";
+export const defaultLang: Lang = "es";
 
 export const langNames: Record<Lang, string> = { ca: "Català", es: "Castellano", en: "English" };
 
@@ -11,7 +13,8 @@ export const langNames: Record<Lang, string> = { ca: "Català", es: "Castellano"
 export const toLang = (v: string | undefined | null): Lang =>
   (langs as readonly string[]).includes(v ?? "") ? (v as Lang) : defaultLang;
 
-// Ruta de una página en un idioma: «/» y «/contact/» en catalán; «/es/…» y «/en/…» en los otros
+// Ruta de una página en un idioma: «/» y «/contact/» en el idioma por defecto; «/ca/…» y «/en/…» en
+// los otros
 export const localePath = (lang: Lang, path = "/") => {
   const p = path.startsWith("/") ? path : `/${path}`;
   return lang === defaultLang ? p : `/${lang}${p === "/" ? "/" : p}`;
@@ -19,7 +22,9 @@ export const localePath = (lang: Lang, path = "/") => {
 
 // La misma página en otro idioma (para el selector de idioma y los hreflang)
 export const switchPath = (pathname: string, to: Lang) => {
-  const rest = pathname.replace(/^\/(es|en)(?=\/|$)/, "") || "/";
+  // Quita el prefijo del idioma actual (cualquiera que no sea el de por defecto)
+  const prefixes = langs.filter((l) => l !== defaultLang).join("|");
+  const rest = pathname.replace(new RegExp(`^/(${prefixes})(?=/|$)`), "") || "/";
   return localePath(to, rest);
 };
 

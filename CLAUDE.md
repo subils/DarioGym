@@ -1,17 +1,19 @@
 # Dario Gym — web nueva (Astro)
 
 Web pública de Dario Gym (gimnasio en Sitges), que sustituirá a la de WordPress en
-https://dariogym.es. **En tres idiomas (orden del dueño, 2026-11-27): catalán en `/`, castellano en
-`/es/` e inglés en `/en/`** (i18n de Astro, `prefixDefaultLocale: false`). Los comentarios del código, en
-español.
+https://dariogym.es. **En tres idiomas: castellano en `/` (idioma por defecto desde 2026-12-01, orden del
+dueño; antes era el catalán), catalán en `/ca/` e inglés en `/en/`** (i18n de Astro,
+`prefixDefaultLocale: false`). Los comentarios del código, en español.
 
 ## Idiomas (`src/i18n/ui.ts`)
 
 - Todos los textos de la interfaz están en `ui` (claves `hero.*`, `cta.*`, `act.*`…); los datos con texto
   (`nav`, `site.hours`, actividades) llevan `{ ca, es, en }`. Cada componente saca el idioma con
   `toLang(Astro.currentLocale)`; el script del navegador, del `<html lang>`.
-- Rutas: `localePath(lang, "/contact/")` → `/contact/`, `/es/contact/`, `/en/contact/`. Las páginas
-  son `src/pages/index.astro`, `es/index.astro` y `en/index.astro`, que montan `HomePage.astro`.
+- Rutas: `localePath(lang, "/contact/")` → `/contact/` (es), `/ca/contact/`, `/en/contact/`. Las páginas
+  son `src/pages/index.astro` (es), `ca/index.astro` y `en/index.astro`, que montan `HomePage.astro`.
+  Para cambiar el idioma por defecto: `defaultLang` en `ui.ts`, `defaultLocale` en `astro.config.mjs` y la
+  carpeta de `src/pages`. `switchPath` saca los prefijos de `langs`, sin nombres a mano.
   `Base.astro` pone `<html lang>`, `hreflang` y `og:locale`.
 - **Selector con banderas** (orden del dueño, 2026-11-27; antes «CA ES EN»): senyera, España y Reino Unido
   en SVG (`Flag.astro`: Windows no dibuja las banderas emoji); la del idioma actual, con un aro. En

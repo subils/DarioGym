@@ -10,7 +10,7 @@ web
 
 - **Vecinos de Sitges y alrededores** que buscan un gimnasio cerca para apuntarse.
 - **Expats / residentes extranjeros** en Sitges. Por ellos la web necesita castellano e inglés además del
-  catalán (hecho: `/es/` y `/en/`).
+  catalán (hecho: los tres idiomas).
 
 Los socios actuales, los turistas y la gente de temporada no son el público principal (sí existen
 productos para ellos: pase de día y bonos).
@@ -41,8 +41,8 @@ Lo que distingue a Dario Gym en Sitges (confirmado por el dueño, 2026-11-27):
 
 - Astro 7.3 estático, Tailwind 4 y pnpm. Despliegue en Vercel; cada push a `main` sale a producción
   (dario-gym.vercel.app), que aún no apunta a dariogym.es.
-- **Tres idiomas**: catalán (`/`), castellano (`/es/`) e inglés (`/en/`); el inglés y el castellano son
-  necesarios para los expats.
+- **Tres idiomas**: castellano (`/`, el idioma por defecto desde 2026-12-01), catalán (`/ca/`) e inglés
+  (`/en/`); el inglés y el castellano son necesarios para los expats.
 - Las rutas imitan las de WordPress para no perder posicionamiento: `/les-nostres-tarifes/`,
   `/que-oferim/`, `/activitats-dirigides/`, `/contact/`, `/uneix-te-ara/`. «Qui som» apunta a
   `/sobre-som/` (antes `/sobre-nosaltres/`: falta la redirección 301).
@@ -81,4 +81,4 @@ Lo que distingue a Dario Gym en Sitges (confirmado por el dueño, 2026-11-27):
 3. **Que se vea la calidad de la sala.** Las instalaciones son un argumento de venta: imágenes cuidadas
    y reales antes que de stock.
 4. **Verdad antes que adorno.** Solo datos del gimnasio; lo que falta se pide, no se inventa.
-5. **Pensada para Sitges y sus expats.** Catalán primero, sin dejar fuera a quien no lo habla.
+5. **Pensada para Sitges y sus expats.** Castellano por defecto, con catalán e inglés a un clic.

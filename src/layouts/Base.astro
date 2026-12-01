@@ -1,7 +1,7 @@
 ---
 import "../styles/global.css";
 import { site } from "../lib/site";
-import { langs, switchPath, toLang, useT } from "../i18n/ui";
+import { defaultLang, langs, switchPath, toLang, useT } from "../i18n/ui";
 
 interface Props {
   title?: string;
@@ -25,7 +25,7 @@ const ogLocale = { ca: "ca_ES", es: "es_ES", en: "en_GB" }[lang];
     <link rel="canonical" href={canonical} />
     {/* La misma página en los otros idiomas, para los buscadores */}
     {langs.map((l) => <link rel="alternate" hreflang={l} href={new URL(switchPath(Astro.url.pathname, l), Astro.site)} />)}
-    <link rel="alternate" hreflang="x-default" href={new URL(switchPath(Astro.url.pathname, "ca"), Astro.site)} />
+    <link rel="alternate" hreflang="x-default" href={new URL(switchPath(Astro.url.pathname, defaultLang), Astro.site)} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <meta name="theme-color" content="#000000" />
     <meta property="og:type" content="website" />

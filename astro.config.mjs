@@ -6,11 +6,13 @@ export default defineConfig({
   site: "https://dariogym.es",
   output: "static",
   trailingSlash: "ignore",
-  // Catalán en «/», castellano en «/es/» e inglés en «/en/» (src/i18n/ui.ts)
+  // Castellano en «/», catalán en «/ca/» e inglés en «/en/» (src/i18n/ui.ts)
   i18n: {
-    defaultLocale: "ca",
+    defaultLocale: "es",
     locales: ["ca", "es", "en"],
     routing: { prefixDefaultLocale: false },
   },
+  // El castellano estuvo en «/es/» hasta 2026-12-01: quien tenga guardada esa dirección va a «/»
+  redirects: { "/es": "/" },
   vite: { plugins: [tailwindcss()] },
 });

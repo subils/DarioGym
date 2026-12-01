@@ -27,8 +27,8 @@ export const site = {
   ],
 };
 
-// Mismas rutas que la web de WordPress, para no perder posicionamiento. En castellano e inglés llevan
-// delante /es/ o /en/ (localePath de src/i18n/ui.ts).
+// Mismas rutas que la web de WordPress, para no perder posicionamiento. En catalán e inglés llevan
+// delante /ca/ o /en/ (localePath de src/i18n/ui.ts).
 export const nav = [
   { label: { ca: "Inici", es: "Inicio", en: "Home" }, href: "/" },
   { label: { ca: "Tarifes", es: "Tarifas", en: "Pricing" }, href: "/les-nostres-tarifes/" },
