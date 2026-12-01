@@ -1,0 +1,234 @@
+---
+// Pie de página: los datos del pie de la web oficial (dariogym.es, diciembre de 2026) con la estética de
+// la nueva (negro y oro, Onest). Cuatro columnas en escritorio: marca, contacto, horario y enlaces; abajo,
+// el copyright con titular y NIF y los enlaces legales. Añadido respecto a la oficial: la dirección
+// (de su página de contacto) y el resto de páginas del menú en «Enlaces».
+import Icon from "./Icon.astro";
+import { site, nav, cta } from "../lib/site";
+import { localePath, toLang, useT } from "../i18n/ui";
+
+const lang = toLang(Astro.currentLocale);
+const t = useT(lang);
+const year = new Date().getFullYear();
+
+// Las mismas rutas que en WordPress (aún no existen en la web nueva, como las del menú)
+const legal = [
+  { label: t("foot.legal"), href: localePath(lang, "/aviso-legal/") },
+  { label: t("foot.privacy"), href: localePath(lang, "/politica-de-privacidad/") },
+  { label: t("foot.cookies"), href: localePath(lang, "/politica-de-cookies/") },
+];
+---
+
+<footer class="footer" aria-label={t("foot.label")}>
+  <div class="grid">
+    <div class="brand">
+      <a href={localePath(lang, "/")} class="logo" aria-label={site.name}>
+        <img src="/logo.svg" alt={site.name} width="846" height="157" loading="lazy" decoding="async" />
+      </a>
+      <p class="text">{t("foot.text")}</p>
+    </div>
+
+    <div>
+      <h2 class="head">{t("foot.contact")}</h2>
+      <ul class="list">
+        <li>
+          <a href={site.phoneHref} class="link icon-link" aria-label={`${t("cta.callAria")} ${site.phone}`}>
+            <Icon name="phone" class="ico" />
+            {site.phone}
+          </a>
+        </li>
+        <li>
+          <a href={`mailto:${site.email}`} class="link icon-link">
+            <Icon name="mail" class="ico" />
+            {site.email}
+          </a>
+        </li>
+        <li>
+          <a href={site.address.mapsHref} class="link icon-link" target="_blank" rel="noopener">
+            <Icon name="map-pin" class="ico" />
+            <span>{site.address.street}<br />{site.address.city}</span>
+          </a>
+        </li>
+        <li>
+          <a href={site.instagram.url} class="link icon-link gold" target="_blank" rel="noopener">
+            <Icon name="instagram" class="ico" />
+            {site.instagram.handle}
+          </a>
+        </li>
+      </ul>
+    </div>
+
+    <div>
+      <h2 class="head">{t("foot.hours")}</h2>
+      <dl class="hours">
+        {
+          site.hours.map((h) => (
+            <div class="row">
+              <dt>{h.days[lang]}</dt>
+              <dd>{h.time}</dd>
+            </div>
+          ))
+        }
+      </dl>
+    </div>
+
+    <div>
+      <h2 class="head">{t("foot.links")}</h2>
+      <ul class="list">
+        {
+          nav.slice(1).map((item) => (
+            <li>
+              <a href={localePath(lang, item.href)} class="link">{item.label[lang]}</a>
+            </li>
+          ))
+        }
+        <li>
+          <a href={cta.href} class="link gold">{t("cta.join")}</a>
+        </li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="bottom">
+    <p>© {year} {site.name} · {site.legal.owner} · NIF {site.legal.nif}. {t("foot.rights")}</p>
+    <ul class="legal">
+      {legal.map((l) => <li><a href={l.href} class="link">{l.label}</a></li>)}
+    </ul>
+  </div>
+</footer>
+
+<style>
+  /* ---------- Móvil ---------- */
+  .footer {
+    margin-top: 104px;
+    padding: 56px 20px 32px;
+    border-top: 1px solid rgb(255 255 255 / 0.1);
+    font-size: 15px;
+    color: rgb(255 255 255 / 0.66);
+  }
+  .grid {
+    display: grid;
+    gap: 44px;
+  }
+  .logo {
+    display: inline-block;
+  }
+  .logo img {
+    display: block;
+    width: 170px;
+    height: auto;
+  }
+  .text {
+    margin-top: 20px;
+    max-width: 26rem;
+    line-height: 1.6;
+    text-wrap: pretty;
+  }
+  .head {
+    margin-bottom: 18px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #fff;
+  }
+  .list {
+    display: grid;
+    gap: 14px;
+  }
+  .link {
+    color: rgb(255 255 255 / 0.8);
+    transition: color 160ms ease;
+  }
+  .icon-link {
+    display: inline-flex;
+    align-items: flex-start;
+    gap: 10px;
+    line-height: 1.45;
+  }
+  .ico {
+    flex: none;
+    width: 17px;
+    height: 17px;
+    margin-top: 2px;
+    color: var(--color-brand);
+  }
+  .gold {
+    color: var(--color-brand);
+    font-weight: 600;
+  }
+  .hours {
+    display: grid;
+    gap: 14px;
+  }
+  .row dt {
+    font-size: 13px;
+  }
+  .row dd {
+    margin-top: 2px;
+    color: #fff;
+    font-size: 17px;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+  }
+  .bottom {
+    margin-top: 56px;
+    padding-top: 24px;
+    border-top: 1px solid rgb(255 255 255 / 0.1);
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    font-size: 13px;
+    color: rgb(255 255 255 / 0.45);
+  }
+  .bottom .link {
+    color: rgb(255 255 255 / 0.55);
+  }
+  .legal {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 20px;
+  }
+  @media (hover: hover) {
+    .link:hover {
+      color: var(--color-brand);
+    }
+    .gold:hover {
+      color: #fff;
+    }
+  }
+
+  /* ---------- Tableta: dos columnas ---------- */
+  @media (min-width: 40rem) {
+    .grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .brand {
+      grid-column: 1 / -1;
+    }
+  }
+
+  /* ---------- Escritorio: marca + tres columnas, con los márgenes del resto de la web ---------- */
+  @media (min-width: 64rem) {
+    .footer {
+      margin-top: clamp(140px, 13vw, 220px);
+      padding: 72px calc(12px + (100vw - 24px) * 0.0717) 36px;
+    }
+    .grid {
+      grid-template-columns: minmax(0, 1.5fr) repeat(3, minmax(0, 1fr));
+      gap: 48px;
+    }
+    .brand {
+      grid-column: auto;
+    }
+    .logo img {
+      width: 200px;
+    }
+    .bottom {
+      margin-top: 72px;
+      flex-direction: row;
+      justify-content: space-between;
+      align-items: center;
+    }
+  }
+</style>

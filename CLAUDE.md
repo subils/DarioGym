@@ -202,6 +202,15 @@ pnpm dev | pnpm build | pnpm preview | pnpm check
   cancela. Clic y teclado (foco, flechas) abren al momento. Mientras la fila se desliza (450 ms) o sin
   mover el ratón, la tira que queda debajo no empieza a esperar. Probado con Edge por CDP.
 
+## Pie de página (`src/components/Footer.astro`, 2026-12-01)
+
+- Pedido por el dueño: los datos del pie de la web oficial con la estética de la nueva (negro, oro, Onest).
+  Columnas: logo (`public/logo.svg`) + descripción, Contacto (teléfono, email, dirección con enlace a Google
+  Maps, Instagram), Horario (`site.hours`) y Enlaces (las páginas del menú + «Inscríbete ahora» a DeporWeb).
+  Abajo: © año · titular · NIF (`site.legal`) y Aviso legal / Privacidad / Cookies (mismas rutas que
+  WordPress; aún no existen). **Añadido respecto al pie oficial:** la dirección (sale de su página de
+  contacto) y el resto de páginas del menú. Textos en `ui.ts` (`foot.*`).
+
 ## Fotos (`src/assets/hero`)
 
 - `modelo-estudio.jpg` — **la foto del hero** (1624 × 1796), sale de la que dio el dueño (2026-11-27,
@@ -223,7 +232,6 @@ perder posicionamiento; aún no existen. Excepción: «Qui som» apunta a `/sobr
 **«Inscríbete ahora» (`cta.href`) apunta al alta de DeporWeb**, el mismo enlace que el botón de la web
 oficial (orden del dueño, 2026-12-01; `/uneix-te-ara/` da 404 allí). «Llámanos» usa `site.phoneHref`
 (`tel:+34681029565`), el mismo número que la oficial.
-
 ## Probar con `wk`
 
 La página se cree oculta: el reloj de las animaciones CSS no avanza (lo que lleva `.reveal-in` sale

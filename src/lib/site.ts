@@ -10,6 +10,14 @@ export const site = {
   phoneHref: "tel:+34681029565",
   email: "info@dariogym.es",
   instagram: { handle: "@dariogym.es", url: "https://www.instagram.com/dariogym.es/" },
+  // Dirección: de dariogym.es/es/contact/ (diciembre de 2026)
+  address: {
+    street: "Av. Camí dels Capellans, 59-61",
+    city: "08870 Sitges, Barcelona",
+    mapsHref: "https://www.google.com/maps/search/?api=1&query=Dario+Gym+Av.+Cam%C3%AD+dels+Capellans+59+08870+Sitges",
+  },
+  // Titular y NIF: los del pie de la web oficial (diciembre de 2026)
+  legal: { owner: "Nada Shahbaz", nif: "Y6690809P" },
   // Tarifas (dariogym.es/les-nostres-tarifes/, noviembre de 2026)
   pricing: {
     monthly: "65 €", // cuota principal, con compromiso de 1 año
