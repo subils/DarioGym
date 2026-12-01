@@ -20,10 +20,9 @@ import modelo from "../assets/hero/modelo-estudio.jpg";
     <div class="intro">
       <h1 id="hero-title" class="title reveal-in" style="--i:1">{t("hero.title1")}<br />{t("hero.title2")}</h1>
       <!-- Botón de alta con el círculo en el oro del logo (el mismo patrón que la píldora de la derecha) -->
-      <!-- El <a> es la zona de clic y no se mueve; bota su capa interior (-body): si botara el propio
-           enlace, al encogerse dejaría al ratón fuera por el borde y el hover parpadearía -->
+      <!-- El <a> es la zona de clic; -body, la píldora que se ve (recorta el relleno del hover) -->
       <a href={localePath(lang, cta.href)} class="cta reveal-in" style="--i:2" data-hero-cta>
-        <span class="cta-body" data-bote>
+        <span class="cta-body">
           {t("cta.join")}
           <span class="cta-dot"><Icon name="arrow-right" class="size-[50%]" stroke={2.25} /></span>
         </span>
@@ -45,7 +44,7 @@ import modelo from "../assets/hero/modelo-estudio.jpg";
       </dl>
 
       <a href={site.phoneHref} class="pill" aria-label={`${t("cta.callAria")} ${site.phone}`}>
-        <span class="pill-body" data-bote>
+        <span class="pill-body">
           {t("cta.call")}
           <span class="pill-check"><Icon name="phone" class="size-[46%]" stroke={2} /></span>
         </span>
@@ -89,7 +88,7 @@ import modelo from "../assets/hero/modelo-estudio.jpg";
     letter-spacing: 0.005em;
     text-transform: uppercase;
   }
-  /* Los dos botones: el enlace es la zona de clic (quieta) y -body, la píldora que se ve y bota */
+  /* Los dos botones: el enlace es la zona de clic (quieta) y -body, la píldora que se ve */
   .cta,
   .pill {
     display: inline-flex;
@@ -158,9 +157,6 @@ import modelo from "../assets/hero/modelo-estudio.jpg";
     font-size: 14px;
     font-weight: 500;
     color: #1f1f1f;
-    transition:
-      background-color 0.25s var(--ease-out-expo),
-      transform 0.15s var(--ease-out-expo);
   }
   .pill-check {
     display: grid;
@@ -172,13 +168,69 @@ import modelo from "../assets/hero/modelo-estudio.jpg";
     color: #fff;
   }
 
-  /* ---------- Hover ----------
-     Al entrar el ratón, -body bota entero (script de abajo: el golpe del navbar, 1,022 × 0,94 en
-     0,42 s) y el círculo de dentro va con él, sin animación propia: los dos a tiempo (orden del dueño,
-     2026-12-01: con el círculo hinchándose aparte, «no iba a tiempo»). */
+  /* ---------- Hover: el círculo se traga la píldora ----------
+     Como la píldora líquida del navbar, que se escupe y se traga: al pasar el ratón, el círculo de cada
+     botón crece desde su sitio y llena la píldora con su color (oro en «Inscríbete ahora», negro en
+     «Llámanos»), y el texto cambia de color al quedar encima. Al quitar el ratón, el círculo se recoge
+     algo más deprisa. Se queda lleno mientras el cursor siga encima (orden del dueño, 2026-12-01: antes
+     se probó un bote que aplastaba la píldora y se quitó).
+     Cómo: un ::before del círculo, de su mismo color, que escala (propiedad `scale`, compuesta en GPU)
+     por detrás del texto y del propio círculo (z-index −1 dentro de -body, que aísla el apilamiento) y
+     que -body recorta con su borde redondo. El enlace no cambia de tamaño: el hover no parpadea. */
+  .cta-body,
+  .pill-body {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    transition:
+      color 0.2s var(--ease-out-expo),
+      transform 0.15s var(--ease-out-expo);
+  }
+  .cta-dot,
+  .pill-check {
+    position: relative;
+  }
+  .cta-dot::before,
+  .pill-check::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background: inherit;
+    scale: 0;
+    /* Curva suave de entrada y salida: con una que frena al final, el relleno cubría el botón en el
+       primer instante y no se le veía crecer */
+    transition: scale 0.34s cubic-bezier(0.6, 0, 0.2, 1);
+  }
   @media (hover: hover) and (pointer: fine) {
+    .cta:hover .cta-dot::before,
+    .pill:hover .pill-check::before {
+      /* De sobra para cubrir la píldora desde el círculo en todas las medidas */
+      scale: 13;
+      transition-duration: 0.55s;
+    }
+    /* El texto cambia cuando el relleno ya le llega, no antes */
+    .cta:hover .cta-body {
+      color: #111;
+      transition: color 0.15s linear 0.2s, transform 0.15s var(--ease-out-expo);
+    }
     .pill:hover .pill-body {
-      background: rgb(255 255 255 / 0.85);
+      color: #fff;
+      transition: color 0.15s linear 0.2s, transform 0.15s var(--ease-out-expo);
+    }
+  }
+  /* Con «reducir movimiento», sin crecer: el relleno aparece fundido */
+  @media (prefers-reduced-motion: reduce) {
+    .cta-dot::before,
+    .pill-check::before {
+      scale: 13;
+      opacity: 0;
+      transition: opacity 0.2s linear;
+    }
+    .cta:hover .cta-dot::before,
+    .pill:hover .pill-check::before {
+      opacity: 1;
     }
   }
 
@@ -333,26 +385,6 @@ import modelo from "../assets/hero/modelo-estudio.jpg";
 </style>
 
 <script>
-  // Bote al pasar el ratón por «Inscríbete ahora» y «Llámanos» (orden del dueño, 2026-12-01): el mismo
-  // golpe del navbar al soltar la píldora (1,022 × 0,94 en 0,42 s). Bota la capa interior ([data-bote]),
-  // no el enlace: la zona de clic no cambia de tamaño. Con Web Animations y la propiedad `scale`: el
-  // golpe termina entero aunque el ratón se vaya y no se repite hasta acabar.
-  if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    document.querySelectorAll<HTMLElement>("#hero [data-bote]").forEach((el) => {
-      let anim: Animation | null = null;
-      el.parentElement?.addEventListener("pointerenter", (e) => {
-        if (e.pointerType !== "mouse" || anim) return;
-        // La curva va en cada tramo, como en el @keyframes bote de CSS
-        const ease = "cubic-bezier(0.22, 1, 0.36, 1)";
-        anim = el.animate(
-          [{ scale: "1 1", easing: ease }, { scale: "1.022 0.94", easing: ease }, { scale: "1 1" }],
-          { duration: 420 },
-        );
-        anim.onfinish = anim.oncancel = () => (anim = null);
-      });
-    });
-  }
-
   // Profundidad: el modelo se mueve un poco con el ratón y el scroll; el texto, no.
   // Solo con ratón (no táctil) para el movimiento del cursor; nada con «reducir movimiento».
   const hero = document.getElementById("hero");
