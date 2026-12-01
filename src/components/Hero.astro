@@ -20,9 +20,13 @@ import modelo from "../assets/hero/modelo-estudio.jpg";
     <div class="intro">
       <h1 id="hero-title" class="title reveal-in" style="--i:1">{t("hero.title1")}<br />{t("hero.title2")}</h1>
       <!-- Botón de alta con el círculo en el oro del logo (el mismo patrón que la píldora de la derecha) -->
+      <!-- El <a> es la zona de clic y no se mueve; bota su capa interior (-body): si botara el propio
+           enlace, al encogerse dejaría al ratón fuera por el borde y el hover parpadearía -->
       <a href={localePath(lang, cta.href)} class="cta reveal-in" style="--i:2" data-hero-cta>
-        {t("cta.join")}
-        <span class="cta-dot"><Icon name="arrow-right" class="size-[50%]" stroke={2.25} /></span>
+        <span class="cta-body" data-bote>
+          {t("cta.join")}
+          <span class="cta-dot"><Icon name="arrow-right" class="size-[50%]" stroke={2.25} /></span>
+        </span>
       </a>
     </div>
 
@@ -41,8 +45,10 @@ import modelo from "../assets/hero/modelo-estudio.jpg";
       </dl>
 
       <a href={site.phoneHref} class="pill" aria-label={`${t("cta.callAria")} ${site.phone}`}>
-        {t("cta.call")}
-        <span class="pill-check"><Icon name="phone" class="size-[46%]" stroke={2} /></span>
+        <span class="pill-body" data-bote>
+          {t("cta.call")}
+          <span class="pill-check"><Icon name="phone" class="size-[46%]" stroke={2} /></span>
+        </span>
       </a>
     </div>
 
@@ -83,23 +89,35 @@ import modelo from "../assets/hero/modelo-estudio.jpg";
     letter-spacing: 0.005em;
     text-transform: uppercase;
   }
-  .cta {
-    margin-top: 20px;
+  /* Los dos botones: el enlace es la zona de clic (quieta) y -body, la píldora que se ve y bota */
+  .cta,
+  .pill {
+    display: inline-flex;
+    border-radius: 9999px;
+  }
+  .cta-body,
+  .pill-body {
     display: inline-flex;
     align-items: center;
+    border-radius: 9999px;
+    transition: transform 0.15s var(--ease-out-expo);
+  }
+  .cta:active .cta-body,
+  .pill:active .pill-body {
+    transform: scale(0.96);
+  }
+  .cta {
+    margin-top: 20px;
+  }
+  .cta-body {
     gap: 12px;
     height: 52px;
     padding-inline: 24px;
-    border-radius: 9999px;
     background: #111;
     color: #fff;
     font-size: 16px;
     font-weight: 500;
     letter-spacing: -0.01em;
-    transition: transform 0.15s var(--ease-out-expo);
-  }
-  .cta:active {
-    transform: scale(0.96);
   }
   /* En móvil solo titular, «Inscriu-te ara» y la foto: ni horario ni «Truca'ns» (orden del dueño,
      2026-11-27). El bloque vuelve en escritorio. */
@@ -130,23 +148,19 @@ import modelo from "../assets/hero/modelo-estudio.jpg";
   }
   .pill {
     flex-shrink: 0;
-    display: inline-flex;
-    align-items: center;
+  }
+  .pill-body {
     gap: 12px;
     height: 44px;
     padding: 0 6px 0 16px;
-    border-radius: 9999px;
     background: rgb(255 255 255 / 0.55);
     box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.6);
     font-size: 14px;
     font-weight: 500;
     color: #1f1f1f;
     transition:
-      background-color 0.2s var(--ease-out-expo),
+      background-color 0.25s var(--ease-out-expo),
       transform 0.15s var(--ease-out-expo);
-  }
-  .pill:active {
-    transform: scale(0.96);
   }
   .pill-check {
     display: grid;
@@ -156,14 +170,15 @@ import modelo from "../assets/hero/modelo-estudio.jpg";
     border-radius: 9999px;
     background: #111;
     color: #fff;
-    transition: transform 0.2s var(--ease-out-expo);
   }
-  @media (hover: hover) {
-    .pill:hover {
+
+  /* ---------- Hover ----------
+     Al entrar el ratón, -body bota entero (script de abajo: el golpe del navbar, 1,022 × 0,94 en
+     0,42 s) y el círculo de dentro va con él, sin animación propia: los dos a tiempo (orden del dueño,
+     2026-12-01: con el círculo hinchándose aparte, «no iba a tiempo»). */
+  @media (hover: hover) and (pointer: fine) {
+    .pill:hover .pill-body {
       background: rgb(255 255 255 / 0.85);
-    }
-    .pill:hover .pill-check {
-      transform: translateX(2px);
     }
   }
 
@@ -238,6 +253,8 @@ import modelo from "../assets/hero/modelo-estudio.jpg";
     }
     .cta {
       margin-top: 3.1cqw;
+    }
+    .cta-body {
       height: max(44px, 2.87cqw);
       gap: max(10px, 0.95cqw);
       padding-inline: max(18px, 1.33cqw);
@@ -264,6 +281,8 @@ import modelo from "../assets/hero/modelo-estudio.jpg";
     }
     .pill {
       margin-top: 2.6cqw;
+    }
+    .pill-body {
       height: max(36px, 2.97cqw);
       gap: max(10px, 1cqw);
       padding: 0 max(5px, 0.45cqw) 0 max(14px, 1.23cqw);
@@ -290,7 +309,7 @@ import modelo from "../assets/hero/modelo-estudio.jpg";
   }
 
   /* ---------- Botón de alta: círculo en el oro del logo ---------- */
-  .cta {
+  .cta-body {
     padding-right: 6px;
   }
   .cta-dot {
@@ -303,7 +322,7 @@ import modelo from "../assets/hero/modelo-estudio.jpg";
     color: #111;
   }
   @media (min-width: 64rem) {
-    .cta {
+    .cta-body {
       padding-right: max(5px, 0.4cqw);
     }
     .cta-dot {
@@ -314,6 +333,26 @@ import modelo from "../assets/hero/modelo-estudio.jpg";
 </style>
 
 <script>
+  // Bote al pasar el ratón por «Inscríbete ahora» y «Llámanos» (orden del dueño, 2026-12-01): el mismo
+  // golpe del navbar al soltar la píldora (1,022 × 0,94 en 0,42 s). Bota la capa interior ([data-bote]),
+  // no el enlace: la zona de clic no cambia de tamaño. Con Web Animations y la propiedad `scale`: el
+  // golpe termina entero aunque el ratón se vaya y no se repite hasta acabar.
+  if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    document.querySelectorAll<HTMLElement>("#hero [data-bote]").forEach((el) => {
+      let anim: Animation | null = null;
+      el.parentElement?.addEventListener("pointerenter", (e) => {
+        if (e.pointerType !== "mouse" || anim) return;
+        // La curva va en cada tramo, como en el @keyframes bote de CSS
+        const ease = "cubic-bezier(0.22, 1, 0.36, 1)";
+        anim = el.animate(
+          [{ scale: "1 1", easing: ease }, { scale: "1.022 0.94", easing: ease }, { scale: "1 1" }],
+          { duration: 420 },
+        );
+        anim.onfinish = anim.oncancel = () => (anim = null);
+      });
+    });
+  }
+
   // Profundidad: el modelo se mueve un poco con el ratón y el scroll; el texto, no.
   // Solo con ratón (no táctil) para el movimiento del cursor; nada con «reducir movimiento».
   const hero = document.getElementById("hero");

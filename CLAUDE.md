@@ -88,6 +88,15 @@ pnpm dev | pnpm build | pnpm preview | pnpm check
   Bricolage Grotesque y el dueño se quedó con Anton: no cambiar la tipografía del titular.
 - **Botón de alta:** «Inscriu-te ara» (`cta.label`), negro con la flecha dentro de un círculo en el oro
   del logo (`--color-brand`), el mismo patrón que la píldora de la derecha (orden del dueño, 2026-11-27).
+- **Bote al pasar el ratón** por «Inscriu-te ara» y «Truca'ns» (orden del dueño, 2026-12-01): el mismo golpe
+  del navbar al soltar la píldora lateral (1,022 × 0,94 en 0,42 s, `@keyframes bote` en `global.css`). Va
+  con la propiedad `scale`, no `transform`, para no pisar la animación que esconde el botón ni el `:active`.
+  Cada botón es un enlace quieto (la zona de clic) con una capa interior (`.cta-body` / `.pill-body`,
+  `data-bote`) que es la que se ve y bota: si botara el enlace, al encogerse dejaría al ratón fuera por el
+  borde y el hover parpadearía en bucle. El bote se lanza desde el script con Web Animations en
+  `pointerenter` (termina entero aunque el ratón se vaya). **El círculo de dentro no tiene animación
+  propia: bota con la píldora, a tiempo** (orden del dueño, 2026-12-01: con el círculo hinchándose aparte
+  «no iba a tiempo»). «Llámanos» además se aclara. Con «reducir movimiento», sin bote.
 - **Bloque de la derecha (2026-11-27):** el estilo de la referencia (texto alineado a la derecha y
   píldora). **Solo el horario y «Truca'ns» (orden del dueño, 2026-11-27): las cuotas se quitaron del
   hero.** El **horario** (Dl–Ds 6:00–23:00, Dg i festius 8:00–20:00) va en una rejilla de dos columnas

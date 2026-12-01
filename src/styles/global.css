@@ -49,6 +49,15 @@
   animation-delay: calc(var(--i, 0) * 80ms);
 }
 
+/* Bote: el mismo golpe que da el navbar al escupir o tragar la píldora lateral (Navbar.astro):
+   se estira un 2,2 % a lo ancho y se aplasta un 6 %, en 0,42 s. Con la propiedad `scale` (no
+   `transform`) para no pisar otras animaciones del mismo elemento. */
+@keyframes bote {
+  0%,
+  100% { scale: 1 1; }
+  50% { scale: 1.022 0.94; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
