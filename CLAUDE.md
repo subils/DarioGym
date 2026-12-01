@@ -35,6 +35,8 @@ dueño; antes era el catalán), catalán en `/ca/` e inglés en `/en/`** (i18n d
   dos formas sólidas, el final del navbar y la gota, dibuja el puente de líquido mientras están juntas
   (p < 0,42); luego la píldora de vidrio toma el relevo. El navbar «da un golpe» (scaleX/scaleY) al
   escupirla y al tragársela. Comprobado fotograma a fotograma con un reloj manual en Edge (CDP).
+- **Hover de «Inscríbete ahora» de la píldora (2026-12-01, orden del dueño):** el mismo que el del hero
+  (ver abajo), al revés de color: el círculo negro se traga el botón dorado y el texto pasa a oro.
 - Castellano: textos de la web actual cuando los hay. «Desperta el potencial» → «Despierta el potencial»
   / «Unlock your potential»: traducciones nuestras, pendientes de que el dueño las apruebe.
 
@@ -204,12 +206,16 @@ pnpm dev | pnpm build | pnpm preview | pnpm check
 
 ## Pie de página (`src/components/Footer.astro`, 2026-12-01)
 
-- Pedido por el dueño: los datos del pie de la web oficial con la estética de la nueva (negro, oro, Onest).
-  Columnas: logo (`public/logo.svg`) + descripción, Contacto (teléfono, email, dirección con enlace a Google
-  Maps, Instagram), Horario (`site.hours`) y Enlaces (las páginas del menú + «Inscríbete ahora» a DeporWeb).
-  Abajo: © año · titular · NIF (`site.legal`) y Aviso legal / Privacidad / Cookies (mismas rutas que
-  WordPress; aún no existen). **Añadido respecto al pie oficial:** la dirección (sale de su página de
-  contacto) y el resto de páginas del menú. Textos en `ui.ts` (`foot.*`).
+- Datos del pie de la web oficial con la estética de la nueva. **Rediseño (orden del dueño, 2026-12-01)
+  inspirado en tres pies de referencia (Catalis, Droppy, Replo):** a la izquierda logo, descripción y círculos de contacto
+  rápido (Instagram, teléfono, email, Maps; el bloque «Empieza hoy.» con botón de alta se quitó, orden
+  del dueño, 2026-12-01); a la derecha Contacto, Horario y Enlaces (títulos en blanco,
+  sin mayúsculas); abajo © + enlaces legales separados por barras y «Titular · NIF» (`site.legal`).
+- **Logo DARIO gigante al final**, cortado por el borde de abajo (se ve el 74 % de las letras): máscara
+  `public/logo-wordmark.svg` (las letras doradas de `logo.svg`, sin el lema) sobre un degradado de oro que
+  se funde con el negro. Sube al entrar con `animation-timeline: view()` (sin JS; sin soporte, quieto).
+- Añadido respecto al pie oficial: la dirección (de su página de contacto) y las páginas del menú. Los
+  enlaces legales usan las rutas de WordPress (aún no existen). Textos en `ui.ts` (`foot.*`).
 
 ## Fotos (`src/assets/hero`)
 

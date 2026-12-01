@@ -249,14 +249,19 @@ const isActive = (href: string) => {
     font-weight: 600;
     letter-spacing: -0.01em;
     white-space: nowrap;
+    /* Para el hover: recorta el relleno con su borde redondo y lo deja detrás del texto */
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
     transition:
-      background-color 0.2s var(--ease-out-expo),
+      color 0.2s var(--ease-out-expo),
       transform 0.15s var(--ease-out-expo);
   }
   .side-cta:active {
     transform: scale(0.96);
   }
   .side-cta-dot {
+    position: relative;
     display: grid;
     place-items: center;
     aspect-ratio: 1;
@@ -265,9 +270,38 @@ const isActive = (href: string) => {
     background: #111;
     color: var(--color-brand);
   }
-  @media (hover: hover) {
+  /* Hover: el círculo se traga la píldora, igual que los botones del hero (orden del dueño, 2026-12-01;
+     antes solo se aclaraba el oro). El círculo negro crece desde su sitio y llena el botón; el texto pasa
+     al oro de la flecha cuando el relleno le llega. Mismos tiempos y curva que en Hero.astro. */
+  .side-cta-dot::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background: inherit;
+    scale: 0;
+    transition: scale 0.34s cubic-bezier(0.6, 0, 0.2, 1);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .side-cta:hover .side-cta-dot::before {
+      scale: 13;
+      transition-duration: 0.55s;
+    }
     .side-cta:hover {
-      background: #ffd23f;
+      color: var(--color-brand);
+      transition: color 0.15s linear 0.2s, transform 0.15s var(--ease-out-expo);
+    }
+  }
+  /* Con «reducir movimiento», sin crecer: el relleno aparece fundido */
+  @media (prefers-reduced-motion: reduce) {
+    .side-cta-dot::before {
+      scale: 13;
+      opacity: 0;
+      transition: opacity 0.2s linear;
+    }
+    .side-cta:hover .side-cta-dot::before {
+      opacity: 1;
     }
   }
 

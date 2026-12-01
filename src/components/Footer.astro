@@ -1,10 +1,13 @@
 ---
-// Pie de página: los datos del pie de la web oficial (dariogym.es, diciembre de 2026) con la estética de
-// la nueva (negro y oro, Onest). Cuatro columnas en escritorio: marca, contacto, horario y enlaces; abajo,
-// el copyright con titular y NIF y los enlaces legales. Añadido respecto a la oficial: la dirección
-// (de su página de contacto) y el resto de páginas del menú en «Enlaces».
+// Pie de página (orden del dueño, 2026-12-01). Inspirado en tres referencias (Catalis, Droppy y Replo):
+// columnas de enlaces limpias arriba, una línea legal pequeña y el logo DARIO gigante abajo, cortado por el
+// borde de la página. Los datos son los del pie de la web oficial (dariogym.es), más la dirección (de su
+// página de contacto) y las páginas del menú.
+//   · Izquierda: logo, descripción y los círculos de contacto rápido (Instagram, teléfono, email, mapa).
+//   · Derecha: Contacto, Horario y Enlaces.
+//   · Abajo: © y enlaces legales separados por barras; titular y NIF; el logo gigante.
 import Icon from "./Icon.astro";
-import { site, nav, cta } from "../lib/site";
+import { site, nav } from "../lib/site";
 import { localePath, toLang, useT } from "../i18n/ui";
 
 const lang = toLang(Astro.currentLocale);
@@ -17,218 +20,284 @@ const legal = [
   { label: t("foot.privacy"), href: localePath(lang, "/politica-de-privacidad/") },
   { label: t("foot.cookies"), href: localePath(lang, "/politica-de-cookies/") },
 ];
+
+const quick = [
+  { icon: "instagram", href: site.instagram.url, label: `${t("foot.follow")} (${site.instagram.handle})`, external: true },
+  { icon: "phone", href: site.phoneHref, label: `${t("cta.callAria")} ${site.phone}` },
+  { icon: "mail", href: `mailto:${site.email}`, label: `${t("foot.mail")}: ${site.email}` },
+  { icon: "map-pin", href: site.address.mapsHref, label: t("foot.map"), external: true },
+] as const;
 ---
 
 <footer class="footer" aria-label={t("foot.label")}>
-  <div class="grid">
+  <div class="top">
     <div class="brand">
-      <a href={localePath(lang, "/")} class="logo" aria-label={site.name}>
+      <a href={localePath(lang, "/")} class="logo">
         <img src="/logo.svg" alt={site.name} width="846" height="157" loading="lazy" decoding="async" />
       </a>
       <p class="text">{t("foot.text")}</p>
-    </div>
 
-    <div>
-      <h2 class="head">{t("foot.contact")}</h2>
-      <ul class="list">
-        <li>
-          <a href={site.phoneHref} class="link icon-link" aria-label={`${t("cta.callAria")} ${site.phone}`}>
-            <Icon name="phone" class="ico" />
-            {site.phone}
-          </a>
-        </li>
-        <li>
-          <a href={`mailto:${site.email}`} class="link icon-link">
-            <Icon name="mail" class="ico" />
-            {site.email}
-          </a>
-        </li>
-        <li>
-          <a href={site.address.mapsHref} class="link icon-link" target="_blank" rel="noopener">
-            <Icon name="map-pin" class="ico" />
-            <span>{site.address.street}<br />{site.address.city}</span>
-          </a>
-        </li>
-        <li>
-          <a href={site.instagram.url} class="link icon-link gold" target="_blank" rel="noopener">
-            <Icon name="instagram" class="ico" />
-            {site.instagram.handle}
-          </a>
-        </li>
-      </ul>
-    </div>
-
-    <div>
-      <h2 class="head">{t("foot.hours")}</h2>
-      <dl class="hours">
+      <!-- Círculos de contacto rápido (como las redes de Replo) -->
+      <ul class="quick">
         {
-          site.hours.map((h) => (
-            <div class="row">
-              <dt>{h.days[lang]}</dt>
-              <dd>{h.time}</dd>
-            </div>
-          ))
-        }
-      </dl>
-    </div>
-
-    <div>
-      <h2 class="head">{t("foot.links")}</h2>
-      <ul class="list">
-        {
-          nav.slice(1).map((item) => (
+          quick.map((q) => (
             <li>
-              <a href={localePath(lang, item.href)} class="link">{item.label[lang]}</a>
+              <a
+                href={q.href}
+                class="quick-link"
+                aria-label={q.label}
+                title={q.label}
+                {...("external" in q ? { target: "_blank", rel: "noopener" } : {})}
+              >
+                <Icon name={q.icon} class="size-[18px]" />
+              </a>
             </li>
           ))
         }
-        <li>
-          <a href={cta.href} class="link gold">{t("cta.join")}</a>
-        </li>
       </ul>
+    </div>
+
+    <div class="cols">
+      <div>
+        <h2 class="head">{t("foot.contact")}</h2>
+        <ul class="list">
+          <li><a href={site.phoneHref} class="link">{site.phone}</a></li>
+          <li><a href={`mailto:${site.email}`} class="link">{site.email}</a></li>
+          <li>
+            <a href={site.address.mapsHref} class="link" target="_blank" rel="noopener">
+              {site.address.street}<br />{site.address.city}
+            </a>
+          </li>
+          <li><a href={site.instagram.url} class="link" target="_blank" rel="noopener">{site.instagram.handle}</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h2 class="head">{t("foot.hours")}</h2>
+        <dl class="list">
+          {
+            site.hours.map((h) => (
+              <div>
+                <dt class="day">{h.days[lang]}</dt>
+                <dd class="time">{h.time}</dd>
+              </div>
+            ))
+          }
+        </dl>
+      </div>
+
+      <div>
+        <h2 class="head">{t("foot.links")}</h2>
+        <ul class="list">
+          {
+            nav.map((item) => (
+              <li>
+                <a href={localePath(lang, item.href)} class="link">{item.label[lang]}</a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
     </div>
   </div>
 
-  <div class="bottom">
-    <p>© {year} {site.name} · {site.legal.owner} · NIF {site.legal.nif}. {t("foot.rights")}</p>
-    <ul class="legal">
-      {legal.map((l) => <li><a href={l.href} class="link">{l.label}</a></li>)}
-    </ul>
+  <!-- Línea legal (como la de Droppy) -->
+  <div class="legal">
+    <div class="legal-row">
+      <p>© {year} {site.name}. {t("foot.rights")}</p>
+      <ul class="legal-links">
+        {legal.map((l) => <li><a href={l.href} class="link">{l.label}</a></li>)}
+      </ul>
+    </div>
+    <p>{t("foot.owner")}: {site.legal.owner} · NIF {site.legal.nif} · {site.address.city}</p>
   </div>
+
+  <!-- El logo gigante, cortado por el borde de abajo. Es una máscara (las letras doradas del logo, sin el
+       lema) sobre un degradado de oro que se funde con el negro. Decorativo: el logo ya está arriba. -->
+  <div class="giant" aria-hidden="true"><div class="giant-mark"></div></div>
 </footer>
 
 <style>
   /* ---------- Móvil ---------- */
   .footer {
     margin-top: 104px;
-    padding: 56px 20px 32px;
-    border-top: 1px solid rgb(255 255 255 / 0.1);
+    padding: 0 20px;
+    overflow: hidden;
     font-size: 15px;
-    color: rgb(255 255 255 / 0.66);
+    color: rgb(255 255 255 / 0.55);
   }
-  .grid {
+  .top {
     display: grid;
-    gap: 44px;
+    gap: 56px;
+    padding-top: 56px;
+    border-top: 1px solid rgb(255 255 255 / 0.08);
   }
   .logo {
     display: inline-block;
   }
   .logo img {
     display: block;
-    width: 170px;
+    width: 168px;
     height: auto;
   }
   .text {
     margin-top: 20px;
-    max-width: 26rem;
+    max-width: 24rem;
     line-height: 1.6;
     text-wrap: pretty;
   }
+
+  /* Círculos de contacto rápido */
+  .quick {
+    display: flex;
+    gap: 10px;
+    margin-top: 32px;
+  }
+  .quick-link {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 9999px;
+    border: 1px solid rgb(255 255 255 / 0.16);
+    color: rgb(255 255 255 / 0.85);
+    transition:
+      border-color 0.2s var(--ease-out-expo),
+      background-color 0.2s var(--ease-out-expo),
+      color 0.2s var(--ease-out-expo);
+  }
+
+  /* Columnas */
+  .cols {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 44px 24px;
+  }
   .head {
     margin-bottom: 18px;
-    font-size: 12px;
-    font-weight: 600;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
     color: #fff;
+    font-size: 16px;
+    font-weight: 500;
   }
   .list {
     display: grid;
-    gap: 14px;
-  }
-  .link {
-    color: rgb(255 255 255 / 0.8);
-    transition: color 160ms ease;
-  }
-  .icon-link {
-    display: inline-flex;
-    align-items: flex-start;
-    gap: 10px;
+    gap: 12px;
     line-height: 1.45;
   }
-  .ico {
-    flex: none;
-    width: 17px;
-    height: 17px;
-    margin-top: 2px;
-    color: var(--color-brand);
+  .link {
+    color: rgb(255 255 255 / 0.55);
+    transition: color 0.16s ease;
   }
-  .gold {
-    color: var(--color-brand);
-    font-weight: 600;
-  }
-  .hours {
-    display: grid;
-    gap: 14px;
-  }
-  .row dt {
+  .day {
     font-size: 13px;
   }
-  .row dd {
+  .time {
     margin-top: 2px;
     color: #fff;
-    font-size: 17px;
     font-weight: 500;
     font-variant-numeric: tabular-nums;
   }
-  .bottom {
-    margin-top: 56px;
-    padding-top: 24px;
-    border-top: 1px solid rgb(255 255 255 / 0.1);
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-    font-size: 13px;
-    color: rgb(255 255 255 / 0.45);
-  }
-  .bottom .link {
-    color: rgb(255 255 255 / 0.55);
-  }
+
+  /* Línea legal */
   .legal {
+    display: grid;
+    gap: 8px;
+    margin-top: 64px;
+    font-size: 13px;
+    color: rgb(255 255 255 / 0.4);
+  }
+  .legal-row {
     display: flex;
     flex-wrap: wrap;
-    gap: 8px 20px;
+    gap: 8px 24px;
   }
-  @media (hover: hover) {
-    .link:hover {
-      color: var(--color-brand);
+  .legal-links {
+    display: flex;
+    flex-wrap: wrap;
+  }
+  .legal-links li + li::before {
+    content: "";
+    display: inline-block;
+    width: 1px;
+    height: 11px;
+    margin: 0 10px;
+    background: rgb(255 255 255 / 0.2);
+    vertical-align: -1px;
+  }
+  .legal .link {
+    color: rgb(255 255 255 / 0.6);
+  }
+
+  /* El logo gigante: se ve el 74 % de alto de las letras; el borde de la página corta el resto */
+  .giant {
+    margin-top: 48px;
+    aspect-ratio: 846 / 82;
+  }
+  .giant-mark {
+    width: 100%;
+    aspect-ratio: 846 / 111;
+    background: linear-gradient(180deg, #ffd23f 0%, var(--color-brand) 38%, rgb(255 195 0 / 0.08) 100%);
+    -webkit-mask: url("/logo-wordmark.svg") center top / 100% auto no-repeat;
+    mask: url("/logo-wordmark.svg") center top / 100% auto no-repeat;
+  }
+  /* Sube un poco al aparecer, con el scroll (solo en los navegadores que lo tienen; sin JS) */
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .giant-mark {
+        animation: giant-rise linear both;
+        animation-timeline: view();
+        animation-range: entry 0% entry 100%;
+      }
     }
-    .gold:hover {
+  }
+  @keyframes giant-rise {
+    from { translate: 0 35%; opacity: 0.3; }
+    to { translate: 0 0; opacity: 1; }
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .link:hover {
       color: #fff;
     }
+    .quick-link:hover {
+      border-color: var(--color-brand);
+      background: var(--color-brand);
+      color: #111;
+    }
   }
-
-  /* ---------- Tableta: dos columnas ---------- */
+  /* ---------- Tableta ---------- */
   @media (min-width: 40rem) {
-    .grid {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-    .brand {
-      grid-column: 1 / -1;
+    .cols {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
     }
   }
 
-  /* ---------- Escritorio: marca + tres columnas, con los márgenes del resto de la web ---------- */
+  /* ---------- Escritorio: marca a la izquierda, columnas a la derecha (como Catalis) ---------- */
   @media (min-width: 64rem) {
     .footer {
       margin-top: clamp(140px, 13vw, 220px);
-      padding: 72px calc(12px + (100vw - 24px) * 0.0717) 36px;
+      /* Los márgenes del resto de la web (alineados con el titular del hero) */
+      padding: 0 calc(12px + (100vw - 24px) * 0.0717);
     }
-    .grid {
-      grid-template-columns: minmax(0, 1.5fr) repeat(3, minmax(0, 1fr));
-      gap: 48px;
-    }
-    .brand {
-      grid-column: auto;
+    .top {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+      gap: 64px;
+      padding-top: 88px;
     }
     .logo img {
       width: 200px;
     }
-    .bottom {
-      margin-top: 72px;
-      flex-direction: row;
-      justify-content: space-between;
-      align-items: center;
+    .cols {
+      gap: 32px;
+    }
+    .legal {
+      margin-top: 96px;
+    }
+    .legal-row {
+      gap: 8px 32px;
+    }
+    .giant {
+      margin-top: 56px;
     }
   }
 </style>
