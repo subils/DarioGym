@@ -112,8 +112,11 @@ pnpm dev | pnpm build | pnpm preview | pnpm check
   impreso en la camiseta del modelo.
 - En móvil, las mismas piezas en columna y la foto a todo el ancho, apoyada en el borde de abajo
   del panel. **Composición de móvil (orden del dueño, 2026-11-27): solo el titular, «Inscriu-te ara» y la
-  foto; sin horario ni «Truca’ns»** (`.info` va con `display: none` por debajo de 64 rem y vuelve en
-  escritorio). Titular a 16 cqw con interlineado 0,95 (en escritorio sigue a 1) y márgenes de 20 px,
+  foto; sin horario** (`.info` va con `display: none` por debajo de 64 rem y vuelve en
+  escritorio). **«Llámanos» sí sale en móvil (orden del dueño, 2026-12-01)**: una copia (`.pill-m`) en la
+  fila `.actions`, al lado de «Inscríbete ahora», los dos a 48 px de alto con círculo de 38 px (la fila
+  mide 321 px en castellano). Si el panel no deja 326 px (`@container`, móviles de menos de ~380 px),
+  queda solo el círculo del teléfono. En escritorio `.pill-m` se esconde y sigue la del horario. Titular a 16 cqw con interlineado 0,95 (en escritorio sigue a 1) y márgenes de 20 px,
   para que el modelo entre en la primera pantalla.
 - **Sin dibujo del gimnasio (orden del dueño, 2026-11-27):** se probó la ilustración `gimnasio.png`
   detrás del modelo (al 16 %, con parallax y un halo que la borraba alrededor de la silueta) y el

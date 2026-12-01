@@ -21,12 +21,21 @@ import modelo from "../assets/hero/modelo-estudio.jpg";
       <h1 id="hero-title" class="title reveal-in" style="--i:1">{t("hero.title1")}<br />{t("hero.title2")}</h1>
       <!-- Botón de alta con el círculo en el oro del logo (el mismo patrón que la píldora de la derecha) -->
       <!-- El <a> es la zona de clic; -body, la píldora que se ve (recorta el relleno del hover) -->
-      <a href={cta.href} class="cta reveal-in" style="--i:2" data-hero-cta>
-        <span class="cta-body">
-          {t("cta.join")}
-          <span class="cta-dot"><Icon name="arrow-right" class="size-[50%]" stroke={2.25} /></span>
-        </span>
-      </a>
+      <div class="actions">
+        <a href={cta.href} class="cta reveal-in" style="--i:2" data-hero-cta>
+          <span class="cta-body">
+            {t("cta.join")}
+            <span class="cta-dot"><Icon name="arrow-right" class="size-[50%]" stroke={2.25} /></span>
+          </span>
+        </a>
+        <!-- Solo en móvil: «Llámanos» junto al botón de alta (en escritorio va bajo el horario) -->
+        <a href={site.phoneHref} class="pill pill-m reveal-in" style="--i:3" aria-label={`${t("cta.callAria")} ${site.phone}`}>
+          <span class="pill-body">
+            <span class="pill-label">{t("cta.call")}</span>
+            <span class="pill-check"><Icon name="phone" class="size-[46%]" stroke={2} /></span>
+          </span>
+        </a>
+      </div>
     </div>
 
     <!-- A la derecha: el horario y, debajo, llamar al gimnasio (sin cuotas: orden del dueño) -->
@@ -76,7 +85,7 @@ import modelo from "../assets/hero/modelo-estudio.jpg";
 
   /* ---------- Móvil (columna) ---------- */
   /* Compacto para que el modelo entre en la primera pantalla (a 390 × 844 la cabeza queda hacia
-     y ≈ 390): titular algo menor y horario + «Truca'ns» en una sola fila */
+     y ≈ 390): titular algo menor y los dos botones en una fila */
   .panel {
     padding: 88px 20px 0;
   }
@@ -105,21 +114,26 @@ import modelo from "../assets/hero/modelo-estudio.jpg";
   .pill:active .pill-body {
     transform: scale(0.96);
   }
-  .cta {
+  /* En móvil, «Inscríbete ahora» y «Llámanos» en una fila, a la misma altura (orden del dueño,
+     2026-12-01: antes el móvil no tenía «Llámanos») */
+  .actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
     margin-top: 20px;
   }
   .cta-body {
-    gap: 12px;
-    height: 52px;
-    padding-inline: 24px;
+    gap: 8px;
+    height: 48px;
+    padding-inline: 16px;
     background: #111;
     color: #fff;
-    font-size: 16px;
+    font-size: 15px;
     font-weight: 500;
     letter-spacing: -0.01em;
   }
-  /* En móvil solo titular, «Inscriu-te ara» y la foto: ni horario ni «Truca'ns» (orden del dueño,
-     2026-11-27). El bloque vuelve en escritorio. */
+  /* En móvil, sin el horario (orden del dueño, 2026-11-27); «Llámanos» va en .actions con .pill-m.
+     El bloque vuelve en escritorio. */
   .info {
     display: none;
     font-size: 14px;
@@ -166,6 +180,27 @@ import modelo from "../assets/hero/modelo-estudio.jpg";
     border-radius: 9999px;
     background: #111;
     color: #fff;
+  }
+  /* «Llámanos» de móvil: misma altura y círculo que «Inscríbete ahora», para que la fila quede pareja */
+  .pill-m .pill-body {
+    height: 48px;
+    gap: 8px;
+    padding: 0 5px 0 16px;
+    font-size: 15px;
+  }
+  .pill-m .pill-check {
+    width: 38px;
+    height: 38px;
+  }
+  /* En móviles estrechos no caben los dos textos: queda solo el círculo del teléfono (el enlace lleva
+     el aria-label con el número) */
+  @container (max-width: 325px) {
+    .pill-m .pill-body {
+      padding: 0 5px;
+    }
+    .pill-m .pill-label {
+      display: none;
+    }
   }
 
   /* ---------- Hover: el círculo se traga la píldora ----------
@@ -303,8 +338,11 @@ import modelo from "../assets/hero/modelo-estudio.jpg";
       font-size: 5.8cqw;
       line-height: 1;
     }
-    .cta {
+    .actions {
       margin-top: 3.1cqw;
+    }
+    .pill-m {
+      display: none;
     }
     .cta-body {
       height: max(44px, 2.87cqw);
@@ -362,13 +400,13 @@ import modelo from "../assets/hero/modelo-estudio.jpg";
 
   /* ---------- Botón de alta: círculo en el oro del logo ---------- */
   .cta-body {
-    padding-right: 6px;
+    padding-right: 5px;
   }
   .cta-dot {
     display: grid;
     place-items: center;
-    width: 40px;
-    height: 40px;
+    width: 38px;
+    height: 38px;
     border-radius: 9999px;
     background: var(--color-brand);
     color: #111;
